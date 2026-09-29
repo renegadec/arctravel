@@ -185,10 +185,78 @@ export async function updatePaymentStatus(
         RETURNING *`,
       [id, status]
     );
+    const row = res.rows[0];
+    // Money received is the point a quote becomes a commitment. Only advance
+    // from the pre-commitment states — never overwrite 'travelled'/'cancelled'.
+    if (row && status === "paid") {
+      await pool.query(
+        `UPDATE itineraries
+            SET status = 'confirmed', updated_at = now()
+          WHERE id = $1 AND status IN ('draft', 'sent')`,
+        [row.itinerary_id]
+      );
+    }
     invalidateAll();
-    return res.rows[0] ? rowToPayment(res.rows[0]) : null;
+    return row ? rowToPayment(row) : null;
   } catch (err) {
     console.error("[payments] update failed:", err);
+    return null;
+  }
+}
+
+export interface ReceiptContext {
+  payment: Payment;
+  clientName: string;
+  clientEmail: string;
+  itineraryTitle: string;
+  itineraryRef: string;
+  otherPaid: number;
+  otherOutstanding: number;
+}
+
+/**
+ * Receipt data for a payment, addressed by the itinerary's public token — so a
+ * client can download it from their own link without a staff session.
+ */
+export async function getReceiptContext(
+  token: string,
+  paymentId: string
+): Promise<ReceiptContext | null> {
+  const pool = getPool();
+  if (!pool) return null;
+  try {
+    const res = await pool.query<
+      PaymentRow & { client_name: string; client_email: string | null; title: string | null }
+    >(
+      `SELECT p.*, i.client_name, i.client_email, i.title
+         FROM itinerary_payments p
+         JOIN itineraries i ON i.id = p.itinerary_id
+        WHERE p.id = $1 AND i.token = $2 AND i.published = TRUE`,
+      [paymentId, token]
+    );
+    const row = res.rows[0];
+    if (!row) return null;
+
+    const others = await pool.query<{ status: string; amount: string }>(
+      "SELECT status, amount FROM itinerary_payments WHERE itinerary_id = $1 AND id <> $2 AND status <> 'cancelled'",
+      [row.itinerary_id, paymentId]
+    );
+    const sum = (want: string) =>
+      others.rows
+        .filter((r) => r.status === want)
+        .reduce((total, r) => total + Number(r.amount ?? 0), 0);
+
+    return {
+      payment: rowToPayment(row),
+      clientName: row.client_name,
+      clientEmail: row.client_email ?? "",
+      itineraryTitle: row.title ?? "Travel Itinerary",
+      itineraryRef: token.slice(0, 8).toUpperCase(),
+      otherPaid: sum("paid"),
+      otherOutstanding: sum("requested"),
+    };
+  } catch (err) {
+    console.error("[payments] receipt lookup failed:", err);
     return null;
   }
 }

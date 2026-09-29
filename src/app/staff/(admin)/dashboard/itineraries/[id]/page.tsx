@@ -50,6 +50,7 @@ export default async function EditItineraryPage({
       <ItineraryForm initial={initial} />
       <PaymentsPanel
         itineraryId={itinerary.id}
+        token={itinerary.token}
         currency={itinerary.currency}
         payments={payments}
       />

@@ -185,6 +185,16 @@ export default async function PublicItineraryPage({
                       {p.note}
                     </p>
                   )}
+                  {p.status === "paid" && (
+                    <a
+                      href={`/api/itineraries/${token}/receipts/${p.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-block text-xs font-semibold text-[#ff8912] underline"
+                    >
+                      Download receipt
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

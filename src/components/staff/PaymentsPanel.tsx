@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/staff/form-fields";
 import type { Payment } from "@/lib/stores/payments";
-import { Check, Copy, Loader2, Plus, Trash2, X } from "lucide-react";
+import { Check, Copy, Loader2, Plus, Receipt, Trash2, X } from "lucide-react";
 
 const STATUS_STYLE: Record<string, string> = {
   requested: "bg-amber-500/10 text-amber-700",
@@ -21,10 +21,12 @@ const STATUS_STYLE: Record<string, string> = {
  */
 export default function PaymentsPanel({
   itineraryId,
+  token,
   currency = "USD",
   payments,
 }: {
   itineraryId: string;
+  token?: string;
   currency?: string;
   payments: Payment[];
 }) {
@@ -173,6 +175,17 @@ export default function PaymentsPanel({
                   >
                     <Check className="h-4 w-4" /> Mark paid
                   </Button>
+                )}
+                {p.status === "paid" && token && (
+                  <a
+                    href={`/api/itineraries/${token}/receipts/${p.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Open receipt"
+                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <Receipt className="h-4 w-4" />
+                  </a>
                 )}
                 {p.status === "requested" && (
                   <Button
