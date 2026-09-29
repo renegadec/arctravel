@@ -3,7 +3,7 @@ import { isDbConfigured, type DbStatus } from "@/lib/db";
 import { adminListItineraries } from "@/lib/stores/itineraries";
 import DbSetupBanner from "@/components/staff/DbSetupBanner";
 import { DeleteItineraryButton } from "@/components/staff/DeleteButtons";
-import { Plus, ExternalLink, Pencil } from "lucide-react";
+import { Plus, ExternalLink, Pencil, Globe } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -92,15 +92,26 @@ export default async function ItinerariesAdminPage() {
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
                       {it.published && (
-                        <a
-                          href={`/api/itineraries/${it.token}/pdf`}
-                          target="_blank"
-                          rel="noreferrer"
-                          title="Open PDF"
-                          className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                        >
-                          <ExternalLink className="h-4 w-4" />
-                        </a>
+                        <>
+                          <a
+                            href={`/i/${it.token}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Open the client share page"
+                            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          >
+                            <Globe className="h-4 w-4" />
+                          </a>
+                          <a
+                            href={`/api/itineraries/${it.token}/pdf`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Open PDF"
+                            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                        </>
                       )}
                       <Link
                         href={`/staff/dashboard/itineraries/${it.id}`}
