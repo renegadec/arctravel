@@ -84,3 +84,13 @@ export function DeleteItineraryButton({ id }: { id: string }) {
     />
   );
 }
+
+export function DeleteExperienceButton({ id }: { id: string }) {
+  return (
+    <DeleteButton
+      endpoint={`/api/admin/experiences/${encodeURIComponent(id)}`}
+      returnPath="/staff/dashboard/experiences"
+      label="experience"
+    />
+  );
+}

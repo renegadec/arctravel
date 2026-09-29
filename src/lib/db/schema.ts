@@ -157,4 +157,33 @@ CREATE TABLE IF NOT EXISTS itinerary_payments (
 
 CREATE INDEX IF NOT EXISTS itinerary_payments_itinerary_idx
   ON itinerary_payments (itinerary_id, requested_at);
+
+-- Community tourism experiences: village stays, craft workshops, guided
+-- cultural walks. community_share records the percentage that goes back to the
+-- host community - transparency is part of the product.
+CREATE TABLE IF NOT EXISTS experiences (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'experience',
+  region TEXT,
+  country TEXT NOT NULL DEFAULT 'Zimbabwe',
+  community TEXT,
+  summary TEXT,
+  description TEXT,
+  duration TEXT,
+  price_per_person NUMERIC(12,2) NOT NULL DEFAULT 0,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  community_share INTEGER NOT NULL DEFAULT 0,
+  capacity INTEGER NOT NULL DEFAULT 0,
+  includes JSONB NOT NULL DEFAULT '[]'::jsonb,
+  image TEXT,
+  gallery JSONB NOT NULL DEFAULT '[]'::jsonb,
+  verified BOOLEAN NOT NULL DEFAULT FALSE,
+  published BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS experiences_region_idx ON experiences (region, sort_order);
 `;
