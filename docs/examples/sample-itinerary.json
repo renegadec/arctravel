@@ -1,0 +1,107 @@
+{
+  "_comment": "Anonymised sample used to smoke-test the itinerary renderer. Run: node scripts/itinerary.mts docs/examples/sample-itinerary.json /tmp/sample.pdf",
+  "output": "/tmp/sample-itinerary.pdf",
+  "subtitle": "Travel Itinerary",
+  "passenger": {
+    "heading": "Passenger",
+    "name": "Sample Passenger",
+    "fields": [{ "label": "AIRLINE", "value": "Example Airways" }],
+    "email": "sample@example.com"
+  },
+  "sections": [
+    {
+      "label": "Section 1",
+      "title": "Outbound — Harare to London",
+      "info": [
+        { "label": "TRAVEL DATE", "value": "Tue 3 Mar 2026" },
+        { "label": "AIRLINE", "value": "Example Airways" },
+        { "label": "CLASS", "value": "Economy" }
+      ],
+      "groups": [
+        {
+          "heading": "Harare to Johannesburg",
+          "flights": [
+            {
+              "airline": "Example Airways",
+              "flight": "EA101",
+              "cabin": "Economy · 1h 45m",
+              "from": { "city": "Harare", "code": "HRE", "airport": "Harare Airport · Terminal I" },
+              "to": { "city": "Johannesburg", "code": "JNB", "airport": "O.R. Tambo · Terminal A" },
+              "date": "Tue 3 Mar 2026",
+              "dep": "06:10",
+              "arr": "07:55",
+              "checkIn": "04:10",
+              "checkInNote": "2 hours before departure"
+            }
+          ],
+          "note": "Change of terminal in Johannesburg (Terminal A to Terminal B) · layover 3h · self-transfer. Please allow sufficient time to change terminals — there is no safety net on self-transfer journeys.",
+          "noteColor": "#002a62"
+        },
+        {
+          "heading": "Johannesburg to London",
+          "flights": [
+            {
+              "airline": "Example Airways",
+              "flight": "EA202",
+              "cabin": "Economy · 11h 5m",
+              "from": { "city": "Johannesburg", "code": "JNB", "airport": "O.R. Tambo · Terminal B" },
+              "to": { "city": "London", "code": "LHR", "airport": "Heathrow · Terminal 5" },
+              "date": "Tue 3 Mar 2026",
+              "dep": "10:55",
+              "arr": "20:00",
+              "checkIn": "07:55",
+              "checkInNote": "3 hours before departure"
+            }
+          ],
+          "note": "Booking reference EXAMPLE1 · ticket 000-0000000000 · baggage 7kg hand + 2 × 23kg checked per traveller."
+        }
+      ]
+    },
+    {
+      "label": "Section 2",
+      "title": "Return — London to Harare",
+      "info": [
+        { "label": "TRAVEL DATE", "value": "Mon 16 Mar 2026" },
+        { "label": "AIRLINE", "value": "Example Airways" },
+        { "label": "CLASS", "value": "Economy" }
+      ],
+      "groups": [
+        {
+          "heading": "London to Johannesburg",
+          "flights": [
+            {
+              "airline": "Example Airways",
+              "flight": "EA203",
+              "cabin": "Economy · 10h 45m",
+              "from": { "city": "London", "code": "LHR", "airport": "Heathrow · Terminal 5" },
+              "to": { "city": "Johannesburg", "code": "JNB", "airport": "O.R. Tambo · Terminal A" },
+              "date": "Mon 16 Mar 2026",
+              "dep": "21:35",
+              "arr": "09:20 (Tue)",
+              "checkIn": "18:35",
+              "checkInNote": "3 hours before departure"
+            }
+          ]
+        },
+        {
+          "heading": "Johannesburg to Harare",
+          "flights": [
+            {
+              "airline": "Example Airways",
+              "flight": "EA102",
+              "cabin": "Economy · 1h 45m",
+              "from": { "city": "Johannesburg", "code": "JNB", "airport": "O.R. Tambo · Terminal B" },
+              "to": { "city": "Harare", "code": "HRE", "airport": "Harare Airport" },
+              "date": "Tue 17 Mar 2026",
+              "dep": "14:35",
+              "arr": "16:15",
+              "checkIn": "12:35",
+              "checkInNote": "2 hours before departure"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "closingNote": "Arrival times allow 3 hours for international departures and 2 hours for regional departures — check-in counters close before departure. Baggage allowances are as per your ticket. All times are local."
+}
