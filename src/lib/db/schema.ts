@@ -132,4 +132,29 @@ CREATE TABLE IF NOT EXISTS itinerary_segments (
 
 CREATE INDEX IF NOT EXISTS itinerary_segments_order_idx
   ON itinerary_segments (itinerary_id, sort_order);
+
+-- Deposit requests against an itinerary. The client pays offline (bank or
+-- EcoCash) quoting the reference; staff mark it paid. provider / provider_ref
+-- are the seam for an automated gateway (e.g. Paynow) later.
+CREATE TABLE IF NOT EXISTS itinerary_payments (
+  id TEXT PRIMARY KEY,
+  itinerary_id TEXT NOT NULL REFERENCES itineraries(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'deposit',
+  label TEXT,
+  amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  status TEXT NOT NULL DEFAULT 'requested',
+  method TEXT,
+  reference TEXT NOT NULL,
+  provider TEXT NOT NULL DEFAULT 'manual',
+  provider_ref TEXT,
+  note TEXT,
+  due_date TEXT,
+  requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  paid_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS itinerary_payments_itinerary_idx
+  ON itinerary_payments (itinerary_id, requested_at);
 `;

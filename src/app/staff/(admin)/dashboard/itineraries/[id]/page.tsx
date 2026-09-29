@@ -4,6 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import { adminGetItinerary } from "@/lib/stores/itineraries";
 import ItineraryForm from "@/components/staff/ItineraryForm";
 import { sectionsToFormState, type ItineraryFormState } from "@/lib/itinerary/form-state";
+import PaymentsPanel from "@/components/staff/PaymentsPanel";
+import { adminListPayments } from "@/lib/stores/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,7 @@ export default async function EditItineraryPage({
   const { id } = await params;
   const itinerary = await adminGetItinerary(id);
   if (!itinerary) notFound();
+  const payments = (await adminListPayments(id)) ?? [];
 
   const initial: ItineraryFormState = {
     id: itinerary.id,
@@ -45,6 +48,11 @@ export default async function EditItineraryPage({
         </p>
       </div>
       <ItineraryForm initial={initial} />
+      <PaymentsPanel
+        itineraryId={itinerary.id}
+        currency={itinerary.currency}
+        payments={payments}
+      />
     </div>
   );
 }

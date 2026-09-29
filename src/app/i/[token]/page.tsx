@@ -8,6 +8,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getPublishedItinerarySpec } from "@/lib/stores/itineraries";
 import type { ItineraryFlight, ItineraryGroup, ItinerarySection } from "@/lib/itinerary/pdf";
+import { publicListPaymentsByToken } from "@/lib/stores/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -109,6 +110,7 @@ export default async function PublicItineraryPage({
 
   const spec = await getPublishedItinerarySpec(token);
   if (!spec) notFound();
+  const payments = await publicListPaymentsByToken(token).catch(() => []);
 
   return (
     <main className="min-h-screen bg-slate-100 py-8 print:bg-white print:py-0">
@@ -146,6 +148,48 @@ export default async function PublicItineraryPage({
         {spec.sections.map((s, i) => (
           <Section key={i} section={s} />
         ))}
+
+        {payments.length > 0 && (
+          <section className="mt-8">
+            <h2 className="text-base text-[#002a62]">Payments</h2>
+            <ul className="mt-3 space-y-3">
+              {payments.map((p) => (
+                <li
+                  key={p.id}
+                  className="rounded-lg border border-slate-200 px-4 py-3"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm text-slate-800">
+                      {p.label || p.kind} · {p.currency} {p.amount.toFixed(2)}
+                    </p>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        p.status === "paid"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {p.status === "paid" ? "Paid — thank you" : "Outstanding"}
+                    </span>
+                  </div>
+                  {p.status !== "paid" && (
+                    <p className="mt-2 text-sm text-slate-700">
+                      Quote reference{" "}
+                      <span className="font-mono font-semibold text-[#002a62]">{p.reference}</span>
+                      {p.method ? ` · ${p.method.replace("_", " ")}` : ""}
+                      {p.dueDate ? ` · due ${p.dueDate}` : ""}
+                    </p>
+                  )}
+                  {p.status !== "paid" && p.note && (
+                    <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-600">
+                      {p.note}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {spec.closingNote && (
           <p className="mt-8 border-t border-slate-200 pt-4 text-xs leading-relaxed text-[#002a62]">
