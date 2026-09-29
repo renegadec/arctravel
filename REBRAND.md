@@ -109,6 +109,17 @@ lumora, voyara, vayoh.)*
 3. **If an exact-match, one-word `.com` is essential — brand `Kwezara`** on `kwezara.com` (free).
    Note `rwendo.africa` and `uhambo.africa` are already registered, so those names lack a clean `.africa`.
 
+**Conflict check (desk research — not legal clearance)**
+
+| Name | What surfaced | Read |
+|---|---|---|
+| **Kweza** | A **Kweza Technologies** exists in company databases ([Crustdata](https://profiles.crustdata.com/company/kweza), [CB Insights](https://www.cbinsights.com/company/kweza)); **Kwezi Safaris** is an East African safari operator (similar sound, different spelling) | Not a clean slate — consistent with `kweza.com` being registered. Needs formal clearance |
+| **Vayo** | **VAYA TRAVEL SRL** exists in Romania ([termene.ro](https://termene.ro/firma/30576626-VAYA-TRAVEL-SRL)); "Voyo" is another brand | Travel-sector reuse of Vaya/Vayo exists internationally |
+| **Kwezara** | No conflicts surfaced | Fully coined → lowest conflict risk, and the `.com` is free |
+
+*Desk research only — not trademark clearance. Before committing, check the Zimbabwe IP office / ARIPO register and
+South Africa's CIPC, and confirm social handles.*
+
 > Naming note: Shona-rooted names (Kweza, Rwendo) build a Zimbabwean identity; Nguni-rooted (Vayo, Uhambo)
 > travel better into South Africa. That trade-off is a business decision, not a technical one.
 
