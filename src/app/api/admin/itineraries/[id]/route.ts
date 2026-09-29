@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isStaffAuthed } from "@/lib/staff-auth";
 import {
-  adminGetItinerarySpec,
+  adminGetItinerary,
   deleteItinerary,
   sanitizeItinerary,
   upsertItinerary,
@@ -15,11 +15,11 @@ export async function GET(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
-  const spec = await adminGetItinerarySpec(id);
-  if (!spec) {
+  const itinerary = await adminGetItinerary(id);
+  if (!itinerary) {
     return NextResponse.json({ error: "Itinerary not found." }, { status: 404 });
   }
-  return NextResponse.json({ itinerary: spec });
+  return NextResponse.json({ itinerary });
 }
 
 export async function PUT(

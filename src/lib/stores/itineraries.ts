@@ -259,6 +259,38 @@ async function loadItinerary(where: string, value: string): Promise<ItinerarySpe
   return itineraryToSpec(row, segments ?? []);
 }
 
+/** Turn a stored itinerary into the editable input shape. */
+export function itineraryToInput(row: ItineraryRow, segments: SegmentRow[]): ItineraryInput {
+  return {
+    id: row.id,
+    token: row.token,
+    clientName: row.client_name,
+    clientEmail: row.client_email ?? "",
+    clientPhone: row.client_phone ?? "",
+    title: row.title ?? "Travel Itinerary",
+    subtitle: row.subtitle ?? "Travel Itinerary",
+    status: (ITINERARY_STATUSES as readonly string[]).includes(row.status)
+      ? (row.status as ItineraryStatus)
+      : "draft",
+    closingNote: row.closing_note ?? "",
+    currency: row.currency,
+    totalAmount: row.total_amount ? Number(row.total_amount) : null,
+    published: row.published,
+    sections: segmentsToSections(segments),
+  };
+}
+
+/** Admin read by id, in editable form (includes token/status/published). */
+export async function adminGetItinerary(id: string): Promise<ItineraryInput | null> {
+  const row = await queryOne<ItineraryRow>("SELECT * FROM itineraries WHERE id = $1", [id]);
+  if (!row) return null;
+  const segments = await queryRows<SegmentRow>(
+    "SELECT * FROM itinerary_segments WHERE itinerary_id = $1 ORDER BY sort_order ASC",
+    [row.id]
+  );
+  return itineraryToInput(row, segments ?? []);
+}
+
 /** Admin read by id. */
 export async function adminGetItinerarySpec(id: string): Promise<ItinerarySpec | null> {
   return loadItinerary("id", id);

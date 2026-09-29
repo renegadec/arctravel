@@ -74,3 +74,13 @@ export function DeleteVisaButton({ id }: { id: string }) {
     />
   );
 }
+
+export function DeleteItineraryButton({ id }: { id: string }) {
+  return (
+    <DeleteButton
+      endpoint={`/api/admin/itineraries/${encodeURIComponent(id)}`}
+      returnPath="/staff/dashboard/itineraries"
+      label="itinerary"
+    />
+  );
+}
