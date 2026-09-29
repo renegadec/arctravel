@@ -98,7 +98,7 @@ console.log(`\n${report.length} file(s), ${totalHits} replacement(s).`);
 
 // Things the sweep touches that need a human decision, plus steps it cannot do.
 const MANUAL = [
-  ["src/lib/staff-auth.ts", 'fallback default password "arctravel2026" is renamed by this sweep — decide whether to update it or remove the fallback entirely (safer).'],
+  ["staff-auth.ts / proxy.ts / api/staff/login", 'the fallback default password "arctravel2026" appears in THREE files and is renamed by this sweep — prefer removing the fallback entirely (safer) than renaming it.'],
   ["external", "Zoho MCP OAuth redirect URI must be updated in the Zoho console."],
   ["external", "Telegram webhook URL must be re-set (see INVOICE_BOT.md)."],
   ["external", "DNS + hosting domains, TLS, and email (info@ / bookings@)."],
