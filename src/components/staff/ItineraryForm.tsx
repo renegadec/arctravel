@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, PairsEditor } from "@/components/staff/form-fields";
-import { Plus, Trash2, ArrowUp, ArrowDown, ExternalLink } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, ExternalLink, Loader2 } from "lucide-react";
 
 import {
   type FlightForm,
@@ -17,7 +17,10 @@ import {
   emptyFlight,
   emptyGroup,
   emptySection,
+  sectionsToFormState,
+  hasFlights,
 } from "@/lib/itinerary/form-state";
+import type { ItinerarySection } from "@/lib/itinerary/pdf";
 
 export type { FlightForm, GroupForm, SectionForm, ItineraryFormState };
 
@@ -65,6 +68,47 @@ export default function ItineraryForm({ initial }: { initial: ItineraryFormState
   const [state, setState] = useState<ItineraryFormState>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importMsg, setImportMsg] = useState("");
+  const [importErr, setImportErr] = useState("");
+
+  async function handleImport(files: FileList | null) {
+    if (!files || !files.length) return;
+    setImporting(true);
+    setImportMsg("");
+    setImportErr("");
+    try {
+      const fd = new FormData();
+      for (const f of Array.from(files)) fd.append("files", f);
+      const res = await fetch("/api/admin/itineraries/extract", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setImportErr(data.error || "Extraction failed.");
+        setImporting(false);
+        return;
+      }
+      const incoming = sectionsToFormState((data.sections ?? []) as ItinerarySection[]);
+      const count = incoming.reduce(
+        (n, sec) => n + sec.groups.reduce((m, g) => m + g.flights.length, 0),
+        0
+      );
+      // Replace a blank document; append when the editor already has flights.
+      setState((prev) => ({
+        ...prev,
+        sections: hasFlights(prev) ? [...prev.sections, ...incoming] : incoming,
+      }));
+      const warn =
+        Array.isArray(data.warnings) && data.warnings.length ? ` ${data.warnings.join(" ")}` : "";
+      setImportMsg(
+        `Extracted ${count} flight${count === 1 ? "" : "s"} from ${
+          data.sources?.length ?? files.length
+        } file(s). Review before saving.${warn}`
+      );
+    } catch {
+      setImportErr("Extraction failed — check your connection.");
+    }
+    setImporting(false);
+  }
 
   const patch = (p: Partial<ItineraryFormState>) => setState((s) => ({ ...s, ...p }));
 
@@ -159,6 +203,32 @@ export default function ItineraryForm({ initial }: { initial: ItineraryFormState
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      <section className="rounded-2xl border border-dashed border-[#ff8912]/40 bg-[#ff8912]/5 p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          Import from supplier PDFs
+        </h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Upload the airline ticket PDFs — we draft the flights, check-in times and connection notes
+          for you to review.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <input
+            type="file"
+            accept="application/pdf"
+            multiple
+            disabled={importing}
+            onChange={(e) => handleImport(e.target.files)}
+            className="text-sm"
+          />
+          {importing && (
+            <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Reading tickets…
+            </span>
+          )}
+        </div>
+        {importMsg && <p className="mt-3 text-sm text-emerald-700">{importMsg}</p>}
+        {importErr && <p className="mt-3 text-sm text-destructive">{importErr}</p>}
+      </section>
       {/* ── client + document ───────────────────────────── */}
       <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
         <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground">

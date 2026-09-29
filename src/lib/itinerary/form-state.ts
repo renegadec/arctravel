@@ -1,4 +1,5 @@
 // Shape and factories for the itinerary editor's form state.
+import type { ItinerarySection } from "@/lib/itinerary/pdf";
 //
 // Deliberately NOT in the "use client" component: server components build the
 // initial state, and a server component cannot call a function exported from a
@@ -92,4 +93,43 @@ export function newItineraryState(): ItineraryFormState {
     published: false,
     sections: [emptySection(0)],
   };
+}
+
+/** Turn stored (or extracted) sections into editor state. */
+export function sectionsToFormState(sections: ItinerarySection[]): SectionForm[] {
+  return sections.map((s, si) => ({
+    label: s.label ?? `Section ${si + 1}`,
+    title: s.title ?? "",
+    info: s.info ?? [],
+    groups:
+      s.groups && s.groups.length
+        ? s.groups.map((g) => ({
+            heading: g.heading ?? "",
+            note: g.note ?? "",
+            flights: (g.flights ?? []).map((f) => ({
+              airline: f.airline,
+              flight: f.flight,
+              cabin: f.cabin ?? "Economy",
+              fromCity: f.from.city,
+              fromCode: f.from.code,
+              fromAirport: f.from.airport,
+              toCity: f.to.city,
+              toCode: f.to.code,
+              toAirport: f.to.airport,
+              date: f.date,
+              dep: f.dep,
+              arr: f.arr,
+              checkIn: f.checkIn ?? "",
+              checkInNote: f.checkInNote ?? "",
+            })),
+          }))
+        : [emptyGroup()],
+  }));
+}
+
+/** True when the editor holds at least one real flight. */
+export function hasFlights(state: ItineraryFormState): boolean {
+  return state.sections.some((s) =>
+    s.groups.some((g) => g.flights.some((f) => f.airline || f.flight || f.fromCode || f.toCode))
+  );
 }

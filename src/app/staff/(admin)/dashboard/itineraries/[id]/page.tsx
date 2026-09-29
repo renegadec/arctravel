@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { adminGetItinerary } from "@/lib/stores/itineraries";
 import ItineraryForm from "@/components/staff/ItineraryForm";
-import { emptyGroup, type ItineraryFormState } from "@/lib/itinerary/form-state";
+import { sectionsToFormState, type ItineraryFormState } from "@/lib/itinerary/form-state";
 
 export const dynamic = "force-dynamic";
 
@@ -27,34 +27,7 @@ export default async function EditItineraryPage({
     status: itinerary.status,
     closingNote: itinerary.closingNote,
     published: itinerary.published,
-    sections: itinerary.sections.map((s, si) => ({
-      label: s.label ?? `Section ${si + 1}`,
-      title: s.title ?? "",
-      info: s.info ?? [],
-      groups:
-        s.groups && s.groups.length
-          ? s.groups.map((g) => ({
-              heading: g.heading ?? "",
-              note: g.note ?? "",
-              flights: (g.flights ?? []).map((f) => ({
-                airline: f.airline,
-                flight: f.flight,
-                cabin: f.cabin ?? "Economy",
-                fromCity: f.from.city,
-                fromCode: f.from.code,
-                fromAirport: f.from.airport,
-                toCity: f.to.city,
-                toCode: f.to.code,
-                toAirport: f.to.airport,
-                date: f.date,
-                dep: f.dep,
-                arr: f.arr,
-                checkIn: f.checkIn ?? "",
-                checkInNote: f.checkInNote ?? "",
-              })),
-            }))
-          : [emptyGroup()],
-    })),
+    sections: sectionsToFormState(itinerary.sections),
   };
 
   return (
