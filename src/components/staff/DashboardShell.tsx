@@ -13,6 +13,8 @@ import {
   ExternalLink,
   Menu,
   X,
+  Route,
+  Sparkles,
 } from "lucide-react";
 import { SITE_URL } from "@/lib/constants";
 
@@ -21,6 +23,8 @@ const NAV = [
   { href: "/staff/dashboard/cars", label: "Cars", icon: CarFront },
   { href: "/staff/dashboard/destinations", label: "Destinations", icon: MapPin },
   { href: "/staff/dashboard/visas", label: "Visas", icon: FileText },
+  { href: "/staff/dashboard/itineraries", label: "Itineraries", icon: Route },
+  { href: "/staff/dashboard/experiences", label: "Experiences", icon: Sparkles },
   { href: "/staff/flight-pricing", label: "Flight Pricing", icon: Plane },
 ];
 

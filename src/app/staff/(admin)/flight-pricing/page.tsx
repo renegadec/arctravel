@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Plane,
   Search,
@@ -21,9 +22,6 @@ import {
   DollarSign,
   RefreshCw,
   Building2,
-  Users,
-  Baby,
-  Calendar,
   Shuffle,
   ExternalLink,
 } from "lucide-react";
@@ -490,168 +488,195 @@ export default function FlightPricingTool() {
   // ─── Render ──────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-[#f5f6fa]">
-      {/* Search Panel */}
-      <div className="border-b border-border bg-white shadow-sm">
-        <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 lg:px-8">
-          {/* Trip Type - segmented control */}
-          <div className="mb-4 inline-flex rounded-xl bg-gray-100 p-0.5">
-            <button
-              onClick={() => setTripType("round")}
-              className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
-                tripType === "round"
-                  ? "bg-white text-primary shadow-sm ring-1 ring-gray-200"
-                  : "text-gray-500 hover:text-gray-900"
-              }`}
-            >
-              Round Trip
-            </button>
-            <button
-              onClick={() => setTripType("oneway")}
-              className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
-                tripType === "oneway"
-                  ? "bg-white text-primary shadow-sm ring-1 ring-gray-200"
-                  : "text-gray-500 hover:text-gray-900"
-              }`}
-            >
-              One Way
-            </button>
+    <div className="min-h-screen bg-white">
+      {/* Hero + search */}
+      <div className="rounded-b-[28px] bg-gradient-to-br from-[#002a62] via-[#1d2c7e] to-[#3d2e9c] pb-8 sm:rounded-b-[48px] sm:pb-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Top bar */}
+          <div className="flex h-16 items-center justify-between">
+            <div className="flex items-center gap-2 text-white">
+              <Plane className="h-5 w-5" />
+              <span className="text-lg font-semibold tracking-tight">Arc Travel &amp; Tours</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="hidden rounded-full border border-white/25 px-3 py-1.5 text-xs font-medium text-white/80 sm:inline">
+                Flight pricing · staff
+              </span>
+              <Link
+                href="/staff/dashboard"
+                className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/10"
+              >
+                Dashboard
+              </Link>
+            </div>
           </div>
 
-          {/* Search fields - responsive grid */}
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:gap-3">
-            {/* From + Swap + To row on mobile, inline on desktop */}
-            <div className="flex items-end gap-2 w-full lg:flex-1">
-              <div className="flex-1">
-                <label className="mb-1.5 block text-xs font-medium text-gray-600">
-                  <PlaneTakeoff className="mr-1 inline h-3.5 w-3.5 text-gray-400" />
-                  From
-                </label>
-                <AirportInput value={departureCode} onChange={setDepartureCode} />
-              </div>
+          {/* Headline */}
+          <div className="mx-auto max-w-2xl pb-6 pt-4 text-center sm:pb-8 sm:pt-8">
+            <h1 className="text-3xl font-semibold leading-tight text-white sm:text-5xl">
+              The world is waiting for you
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-white/70 sm:text-base">
+              Live fares from Harare, Johannesburg and beyond — compare airlines in one search.
+            </p>
+          </div>
+
+          {/* Search card */}
+          <div className="rounded-2xl bg-white p-4 shadow-2xl shadow-black/20 sm:p-6">
+            {/* Trip type tabs */}
+            <div className="inline-flex rounded-full bg-[#f5f7fb] p-1">
               <button
-                onClick={() => {
-                  const tmp = departureCode;
-                  setDepartureCode(arrivalCode);
-                  setArrivalCode(tmp);
-                }}
-                className="flex h-10 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-primary shadow-sm transition-all hover:border-primary/30 hover:bg-primary/5 active:scale-95 lg:h-10 lg:w-10"
-                title="Swap airports"
+                onClick={() => setTripType("round")}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                  tripType === "round"
+                    ? "bg-white text-[#0b1b33] shadow-sm"
+                    : "text-[#566a84] hover:text-[#0b1b33]"
+                }`}
               >
-                <ArrowRight className="h-4 w-4 rotate-90 lg:rotate-0 shrink-0" />
+                Round trip
               </button>
-              <div className="flex-1">
-                <label className="mb-1.5 block text-xs font-medium text-gray-600">
-                  <PlaneLanding className="mr-1 inline h-3.5 w-3.5 text-gray-400" />
-                  To
-                </label>
-                <AirportInput value={arrivalCode} onChange={setArrivalCode} />
-              </div>
+              <button
+                onClick={() => setTripType("oneway")}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                  tripType === "oneway"
+                    ? "bg-white text-[#0b1b33] shadow-sm"
+                    : "text-[#566a84] hover:text-[#0b1b33]"
+                }`}
+              >
+                One way
+              </button>
             </div>
 
-            {/* Dates row on mobile, inline on desktop */}
-            <div className="flex items-end gap-2 w-full md:flex-1">
-              <div className="flex-1">
-                <label className="mb-1.5 block text-xs font-medium text-gray-600">
-                  <Calendar className="mr-1 inline h-3.5 w-3.5 text-gray-400" />
-                  Depart
-                </label>
-                <Input
-                  type="date"
-                  value={outboundDate}
-                  min={getTodayISO()}
-                  onChange={(e) => setOutboundDate(e.target.value)}
-                  className="h-10 rounded-xl border-gray-300 bg-white shadow-sm hover:border-gray-400 focus:border-primary transition-colors"
-                />
+            {/* Fields */}
+            <div className="mt-3 flex flex-col gap-2 lg:flex-row lg:items-stretch">
+              {/* From + swap + To */}
+              <div className="flex w-full flex-1 items-stretch gap-2">
+                <div className="flex-1 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#566a84]">
+                    From
+                  </label>
+                  <AirportInput value={departureCode} onChange={setDepartureCode} />
+                </div>
+                <button
+                  onClick={() => {
+                    const tmp = departureCode;
+                    setDepartureCode(arrivalCode);
+                    setArrivalCode(tmp);
+                  }}
+                  className="flex w-10 shrink-0 items-center justify-center rounded-xl border border-[#e3e9f2] bg-white text-[#0b1b33] transition-colors hover:border-[#002a62]/30 hover:bg-[#f5f7fb] active:scale-95"
+                  title="Swap airports"
+                >
+                  <ArrowRight className="h-4 w-4 rotate-90 shrink-0 lg:rotate-0" />
+                </button>
+                <div className="flex-1 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#566a84]">
+                    To
+                  </label>
+                  <AirportInput value={arrivalCode} onChange={setArrivalCode} />
+                </div>
               </div>
-              {tripType === "round" && (
-                <div className="flex-1">
-                  <label className="mb-1.5 block text-xs font-medium text-gray-600">
-                    <Calendar className="mr-1 inline h-3.5 w-3.5 text-gray-400" />
-                    Return
+
+              {/* Dates */}
+              <div className="flex w-full items-stretch gap-2 lg:flex-1">
+                <div className="flex-1 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#566a84]">
+                    Depart
                   </label>
                   <Input
                     type="date"
-                    value={returnDate}
-                    min={outboundDate || getTodayISO()}
-                    onChange={(e) => setReturnDate(e.target.value)}
-                    className="h-10 rounded-xl border-gray-300 bg-white shadow-sm hover:border-gray-400 focus:border-primary transition-colors"
+                    value={outboundDate}
+                    min={getTodayISO()}
+                    onChange={(e) => setOutboundDate(e.target.value)}
+                    className="h-6 border-0 bg-transparent p-0 text-sm font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0"
                   />
                 </div>
-              )}
-            </div>
+                {tripType === "round" && (
+                  <div className="flex-1 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]">
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#566a84]">
+                      Return
+                    </label>
+                    <Input
+                      type="date"
+                      value={returnDate}
+                      min={outboundDate || getTodayISO()}
+                      onChange={(e) => setReturnDate(e.target.value)}
+                      className="h-6 border-0 bg-transparent p-0 text-sm font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0"
+                    />
+                  </div>
+                )}
+              </div>
 
-            {/* Passengers + Search row */}
-            <div className="flex items-end gap-2 w-full md:w-auto">
-              <div className="w-24 md:w-20 lg:w-24">
-                <label className="mb-1.5 block text-xs font-medium text-gray-600">
-                  <Users className="mr-1 inline h-3.5 w-3.5 text-gray-400" />
-                  Adults
-                </label>
-                <Select value={adults} onValueChange={(v) => v && setAdults(v)}>
-                  <SelectTrigger className="h-10 rounded-xl border-gray-300 bg-white shadow-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                      <SelectItem key={n} value={String(n)}>
-                        {n}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              {/* Passengers */}
+              <div className="flex w-full items-stretch gap-2 lg:w-auto lg:flex-none">
+                <div className="w-24 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#566a84]">
+                    Adults
+                  </label>
+                  <Select value={adults} onValueChange={(v) => v && setAdults(v)}>
+                    <SelectTrigger className="h-6 w-full border-0 bg-transparent p-0 text-sm font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                        <SelectItem key={n} value={String(n)}>
+                          {n}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="w-24 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#566a84]">
+                    Children
+                  </label>
+                  <Select value={children} onValueChange={(v) => v && setChildren(v)}>
+                    <SelectTrigger className="h-6 w-full border-0 bg-transparent p-0 text-sm font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                        <SelectItem key={n} value={String(n)}>
+                          {n}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-              <div className="w-24 md:w-20 lg:w-24">
-                <label className="mb-1.5 block text-xs font-medium text-gray-600">
-                  <Baby className="mr-1 inline h-3.5 w-3.5 text-gray-400" />
-                  Children
-                </label>
-                <Select value={children} onValueChange={(v) => v && setChildren(v)}>
-                  <SelectTrigger className="h-10 rounded-xl border-gray-300 bg-white shadow-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                      <SelectItem key={n} value={String(n)}>
-                        {n}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+
               <Button
                 onClick={handleSearch}
                 disabled={anyLoading || !departureCode.trim() || !arrivalCode.trim() || !outboundDate || (tripType === "round" && !returnDate)}
-                className="flex-1 h-10 rounded-xl bg-gradient-to-r from-primary to-[#003d7a] text-white shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.97] transition-all lg:w-auto lg:flex-none"
+                className="h-12 rounded-xl bg-[#ff8912] px-6 text-sm font-semibold text-[#0b1b33] shadow-sm transition-all hover:bg-[#f07c05] active:scale-[0.97] disabled:opacity-50 lg:h-auto"
               >
                 {anyLoading ? (
                   <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                   <Search className="mr-2 h-4 w-4" />
                 )}
-                {anyLoading ? "Searching..." : "Search"}
+                {anyLoading ? "Searching..." : "Search flights"}
               </Button>
             </div>
-          </div>
 
-          {/* Quick airport swaps row */}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-medium text-gray-500">Quick routes:</span>
-            {[["HRE", "JNB"], ["HRE", "DXB"], ["HRE", "CPT"], ["HRE", "NBO"], ["HRE", "LHR"], ["JNB", "DXB"], ["HRE", "VFA"], ["HRE", "ADD"]].map(
-              ([from, to]) => (
-                <button
-                  key={`${from}-${to}`}
-                  onClick={() => {
-                    setDepartureCode(from);
-                    setArrivalCode(to);
-                  }}
-                  className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-600 shadow-sm transition-all hover:border-primary/30 hover:bg-primary/5 hover:text-primary active:scale-95"
-                >
-                  <Plane className="-ml-0.5 mr-1 inline h-2.5 w-2.5" />
-                  {from} → {to}
-                </button>
-              )
-            )}
+            {/* Quick routes */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs font-medium text-[#566a84]">Quick routes</span>
+              {[["HRE", "JNB"], ["HRE", "DXB"], ["HRE", "CPT"], ["HRE", "NBO"], ["HRE", "LHR"], ["JNB", "DXB"], ["HRE", "VFA"], ["HRE", "ADD"]].map(
+                ([from, to]) => (
+                  <button
+                    key={`${from}-${to}`}
+                    onClick={() => {
+                      setDepartureCode(from);
+                      setArrivalCode(to);
+                    }}
+                    className="rounded-full border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-1 text-xs font-medium text-[#0b1b33] transition-all hover:border-[#002a62]/30 hover:bg-white active:scale-95"
+                  >
+                    <Plane className="-ml-0.5 mr-1 inline h-2.5 w-2.5" />
+                    {from} → {to}
+                  </button>
+                )
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -762,7 +787,7 @@ export default function FlightPricingTool() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 ring-1 ring-gray-200">
                 <Plane className="h-7 w-7 text-gray-400" />
               </div>
-              <h2 className="mt-4 text-lg font-semibold text-gray-900">Flight Pricing Tool</h2>
+              <h2 className="mt-4 text-lg font-semibold text-[#0b1b33]">Search live flights</h2>
               <p className="mt-1 text-sm leading-relaxed text-gray-500">
                 Search live fares, compare itineraries, add Arc Travel & Tours&apos;s markup, and generate client-ready quotes.
               </p>
@@ -1109,7 +1134,7 @@ function AirportInput({
         onFocus={() => setFocused(true)}
         onBlur={() => setTimeout(() => setFocused(false), 200)}
         placeholder="e.g. HRE"
-        className="h-10 rounded-xl border-gray-300 bg-white shadow-sm hover:border-gray-400 focus:border-primary transition-colors"
+        className="h-6 w-full border-0 bg-transparent p-0 text-[15px] font-semibold text-[#0b1b33] shadow-none placeholder:font-normal placeholder:text-[#8a99ae] focus-visible:border-0 focus-visible:ring-0"
       />
       {filtered.length > 0 && (
         <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-visible rounded-xl border border-border/70 bg-white shadow-xl min-w-[320px] w-auto">
@@ -1172,10 +1197,10 @@ function FlightCard({
 
   return (
     <div
-      className={`rounded-xl border bg-white shadow-sm transition-shadow duration-200 ${
+      className={`rounded-2xl border bg-white transition-shadow duration-200 ${
         selected
-          ? "border-primary ring-2 ring-primary/20 shadow-md"
-          : "border-gray-200 hover:shadow-md"
+          ? "border-[#ff8912] ring-2 ring-[#ff8912]/25 shadow-md"
+          : "border-[#e3e9f2] hover:shadow-md"
       }`}
     >
       <div className="p-4 sm:p-5">
@@ -1260,7 +1285,7 @@ function FlightCard({
             <div className="flex items-center gap-3 sm:flex-col sm:text-right">
               <div className="sm:text-right">
                 <p className="text-xs text-gray-400 line-through">US${basePrice.toFixed(2)}</p>
-                <p className="text-xl font-bold tracking-tight text-primary sm:text-2xl">US${final.total.toFixed(0)}</p>
+                <p className="text-xl font-bold tracking-tight text-[#0b1b33] sm:text-2xl">US${final.total.toFixed(0)}</p>
                 <p className="text-xs text-gray-500">
                   <span className="font-medium text-accent">+US${final.premium.toFixed(2)}</span> <span className="hidden sm:inline">{final.rate}%</span>
                 </p>
@@ -1269,10 +1294,10 @@ function FlightCard({
                 size="sm"
                 variant={selected ? "default" : "outline"}
                 onClick={onSelect}
-                className={`whitespace-nowrap min-w-[80px] rounded-xl transition-all active:scale-95 text-xs sm:min-w-[95px] sm:text-sm ${
+                className={`whitespace-nowrap min-w-[80px] rounded-full transition-all active:scale-95 text-xs sm:min-w-[95px] sm:text-sm ${
                   selected
-                    ? "bg-primary text-primary-foreground shadow-md"
-                    : "hover:border-primary/40 hover:text-primary"
+                    ? "bg-[#002a62] text-white shadow-md"
+                    : "border-0 bg-[#ff8912] text-[#0b1b33] hover:bg-[#f07c05]"
                 }`}
               >
                 {selected ? (
