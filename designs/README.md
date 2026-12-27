@@ -31,3 +31,29 @@ Preview PNGs are exported at 2× from the same frames.
 - Results summary card overflowed → widened to 360
 
 `kissandfly-ref.zob` is a local-only import used as a visual reference (not committed).
+
+## Implemented in the app
+
+The design now drives `src/app/staff/flight-pricing/page.tsx`:
+
+- landing, phone layout with mobile menu, trust strip, route cards, FAQ and portal footer
+- live search with Form → Results view switching, airport autocomplete and validation
+- Best price / Fastest / Cheapest sorting
+- round-trip two-step selection (outbound, then return), sticky selection sidebar,
+  client-safe all-in total and "Copy & share with client"
+- markup bands are editable under **Dashboard → Pricing**; the portal reads the
+  saved rules and never shows the base fare or markup percentage to clients
+- detailed segment view and the existing booking-options lookups are retained
+- route cards say "Search live fares" instead of the design's illustrative prices
+- the flights subdomain hides the public site chrome through the
+  `data-flight-portal` bootstrap in the root layout
+
+In development the portal is also available directly at
+`http://localhost:3000/staff/flight-pricing` (staff login required).
+
+To check the production-style subdomain locally, map it to localhost in Chrome:
+
+```bash
+google-chrome --host-resolver-rules="MAP flights.arctravel.co.zw 127.0.0.1" \
+  http://flights.arctravel.co.zw:3000/
+```

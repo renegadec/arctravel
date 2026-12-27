@@ -6,8 +6,17 @@ const STAFF_COOKIE = "staff_session";
 const FLIGHTS_HOST = "flights.arctravel.co.zw";
 const DASHBOARD_HOST = "dashboard.arctravel.co.zw";
 
+function hostnameOnly(host: string) {
+  // Strip a port, including the one in an IPv6 literal such as [::1]:3000.
+  return host.replace(/:\d+$/, "").toLowerCase();
+}
+
 function hostMatches(host: string, target: string) {
-  return host === target || host === `www.${target}`;
+  // Browsers include the port in the Host header during local development
+  // (flights.arctravel.co.zw:3000). Compare hostnames only so the same
+  // subdomain routing works in dev and in production.
+  const hostname = hostnameOnly(host);
+  return hostname === target || hostname === `www.${target}`;
 }
 
 export function proxy(request: NextRequest) {
@@ -15,9 +24,18 @@ export function proxy(request: NextRequest) {
   const host = request.headers.get("host") || "";
   const isFlightsSubdomain = hostMatches(host, FLIGHTS_HOST);
   const isDashboardSubdomain = hostMatches(host, DASHBOARD_HOST);
+  const isLocalDev =
+    process.env.NODE_ENV !== "production" &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(hostnameOnly(host));
 
   // Flight pricing lives on its own subdomain — send other hosts there.
-  if (pathname === "/staff/flight-pricing" && !isFlightsSubdomain) {
+  // In local development the direct /staff/flight-pricing URL is allowed so
+  // the portal can be viewed without changing hosts or DNS.
+  if (
+    pathname === "/staff/flight-pricing" &&
+    !isFlightsSubdomain &&
+    !isLocalDev
+  ) {
     return NextResponse.redirect("https://flights.arctravel.co.zw/", 308);
   }
 

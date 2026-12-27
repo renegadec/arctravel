@@ -153,6 +153,16 @@ export default async function DashboardOverviewPage({
               Flight Pricing Tool
             </a>.
           </li>
+          <li>
+            • Adjust the markup added to flight fares under{" "}
+            <Link
+              href="/staff/dashboard/pricing"
+              className="font-medium text-[#e67a00] hover:underline"
+            >
+              Pricing
+            </Link>
+            .
+          </li>
         </ul>
         <div className="mt-4 border-t border-slate-100 pt-4">
           <p className="text-sm font-semibold text-[#002a62]">View the live site</p>

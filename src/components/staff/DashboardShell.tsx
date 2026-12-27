@@ -14,6 +14,7 @@ import {
   X,
   Route,
   Sparkles,
+  Percent,
 } from "lucide-react";
 import { SITE_URL } from "@/lib/constants";
 
@@ -24,6 +25,7 @@ const NAV = [
   { href: "/staff/dashboard/visas", label: "Visas", icon: FileText },
   { href: "/staff/dashboard/itineraries", label: "Itineraries", icon: Route },
   { href: "/staff/dashboard/experiences", label: "Experiences", icon: Sparkles },
+  { href: "/staff/dashboard/pricing", label: "Pricing", icon: Percent },
 ];
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
