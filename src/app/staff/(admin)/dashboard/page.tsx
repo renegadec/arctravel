@@ -149,9 +149,9 @@ export default async function DashboardOverviewPage({
           </li>
           <li>
             • For client flight quotes, use the{" "}
-            <Link href="/staff/flight-pricing" className="font-medium text-[#e67a00] hover:underline">
+            <a href="https://flights.arctravel.co.zw" target="_blank" rel="noreferrer" className="font-medium text-[#e67a00] hover:underline">
               Flight Pricing Tool
-            </Link>.
+            </a>.
           </li>
         </ul>
         <div className="mt-4 border-t border-slate-100 pt-4">

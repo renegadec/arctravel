@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
   Plane,
   Search,
@@ -502,12 +501,22 @@ export default function FlightPricingTool() {
               <span className="hidden rounded-full border border-white/25 px-3 py-1.5 text-xs font-medium text-white/80 sm:inline">
                 Flight pricing · staff
               </span>
-              <Link
-                href="/staff/dashboard"
+              <a
+                href="https://dashboard.arctravel.co.zw"
                 className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/10"
               >
                 Dashboard
-              </Link>
+              </a>
+              <button
+                type="button"
+                onClick={async () => {
+                  await fetch("/api/staff/logout", { method: "POST" }).catch(() => {});
+                  window.location.href = "/staff/login";
+                }}
+                className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/10"
+              >
+                Log out
+              </button>
             </div>
           </div>
 

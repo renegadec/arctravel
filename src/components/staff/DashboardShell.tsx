@@ -8,7 +8,6 @@ import {
   CarFront,
   MapPin,
   FileText,
-  Plane,
   LogOut,
   ExternalLink,
   Menu,
@@ -25,7 +24,6 @@ const NAV = [
   { href: "/staff/dashboard/visas", label: "Visas", icon: FileText },
   { href: "/staff/dashboard/itineraries", label: "Itineraries", icon: Route },
   { href: "/staff/dashboard/experiences", label: "Experiences", icon: Sparkles },
-  { href: "/staff/flight-pricing", label: "Flight Pricing", icon: Plane },
 ];
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
