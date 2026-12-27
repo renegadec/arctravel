@@ -16,6 +16,11 @@ export function proxy(request: NextRequest) {
   const isFlightsSubdomain = hostMatches(host, FLIGHTS_HOST);
   const isDashboardSubdomain = hostMatches(host, DASHBOARD_HOST);
 
+  // Flight pricing lives on its own subdomain — send other hosts there.
+  if (pathname === "/staff/flight-pricing" && !isFlightsSubdomain) {
+    return NextResponse.redirect("https://flights.arctravel.co.zw/", 308);
+  }
+
   // ─── Subdomain routing ──────────────────────────────────
   // flights.* → the flight pricing tool; dashboard.* → the admin dashboard
   let effectivePath = pathname;
