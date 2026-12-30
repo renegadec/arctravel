@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import {
   Plane,
@@ -32,13 +32,6 @@ import {
   Plus,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   applyFlightMarkup,
   cloneDefaultFlightMarkupTiers,
@@ -98,6 +91,15 @@ interface FlightItinerary {
 }
 
 type FlightSortOption = "best" | "fastest" | "cheapest";
+type CabinClass = "any" | "business" | "economy";
+
+const CABIN_CLASS_OPTIONS: { value: CabinClass; label: string }[] = [
+  { value: "any", label: "Any" },
+  { value: "business", label: "Business" },
+  { value: "economy", label: "Economy" },
+];
+
+const MAX_PASSENGERS = 9;
 
 interface BookingOption {
   book_with: string;
@@ -300,15 +302,48 @@ function airportLabel(code: string): string {
   return airport ? `${airport.city} (${airport.code})` : code;
 }
 
-function passengersLabel(adults: string, children: string): string {
+function cabinClassLabel(cabinClass: CabinClass): string {
+  if (cabinClass === "any") return "Any class";
+  return CABIN_CLASS_OPTIONS.find((option) => option.value === cabinClass)?.label ?? "Any class";
+}
+
+function getTravelClassCode(cabinClass: CabinClass): string | null {
+  if (cabinClass === "economy") return "1";
+  if (cabinClass === "business") return "3";
+  return null;
+}
+
+function addPassengerParams(
+  params: URLSearchParams,
+  adults: string,
+  children: string,
+  infants: string,
+  cabinClass: CabinClass
+) {
+  if (children && children !== "0") params.set("children", children);
+  if (infants && infants !== "0") params.set("infants_on_lap", infants);
+  const travelClass = getTravelClassCode(cabinClass);
+  if (travelClass) params.set("travel_class", travelClass);
+}
+
+function passengersLabel(
+  adults: string,
+  children: string,
+  infants = "0",
+  cabinClass: CabinClass = "any"
+): string {
   const adultCount = Number(adults);
   const childCount = Number(children);
+  const infantCount = Number(infants);
   const parts = [
     `${adultCount} adult${adultCount === 1 ? "" : "s"}`,
     ...(childCount > 0
       ? [`${childCount} child${childCount === 1 ? "" : "ren"}`]
       : []),
-    "Economy",
+    ...(infantCount > 0
+      ? [`${infantCount} infant${infantCount === 1 ? "" : "s"}`]
+      : []),
+    cabinClassLabel(cabinClass),
   ];
   return parts.join(" · ");
 }
@@ -403,12 +438,16 @@ export default function FlightPricingTool() {
   const [returnDate, setReturnDate] = useState(getTwoWeeksISO());
   const [adults, setAdults] = useState("1");
   const [children, setChildren] = useState("0");
+  const [infants, setInfants] = useState("0");
+  const [cabinClass, setCabinClass] = useState<CabinClass>("any");
   const [tripType, setTripType] = useState<"round" | "oneway">("round");
   const [view, setView] = useState<"search" | "results">("search");
   const [sortBy, setSortBy] = useState<"best" | "fastest" | "cheapest">("best");
   const [formError, setFormError] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState(0);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [passengersOpen, setPassengersOpen] = useState(false);
+  const passengersRef = useRef<HTMLDivElement>(null);
   const [markupTiers, setMarkupTiers] = useState<FlightMarkupTier[]>(() =>
     cloneDefaultFlightMarkupTiers()
   );
@@ -451,6 +490,29 @@ export default function FlightPricingTool() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!passengersOpen) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        passengersRef.current &&
+        !passengersRef.current.contains(event.target as Node)
+      ) {
+        setPassengersOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setPassengersOpen(false);
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [passengersOpen]);
+
   // ─── Search ──────────────────────────────────────────
 
   const handleSearch = useCallback(async () => {
@@ -476,6 +538,7 @@ export default function FlightPricingTool() {
 
     setFormError(null);
     setMobileNavOpen(false);
+    setPassengersOpen(false);
     setView("results");
     setSortBy("best");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -532,9 +595,7 @@ export default function FlightPricingTool() {
         if (search.returnDate) {
           params.set("return_date", search.returnDate);
         }
-        if (children && children !== "0") {
-          params.set("children", children);
-        }
+        addPassengerParams(params, adults, children, infants, cabinClass);
 
         try {
           const res = await fetch(`/api/staff/flight-search?${params.toString()}`);
@@ -560,7 +621,17 @@ export default function FlightPricingTool() {
 
     setTotalLoading(false);
     setExpandedCards(new Set());
-  }, [departureCode, arrivalCode, outboundDate, returnDate, adults, children, tripType]);
+  }, [
+    departureCode,
+    arrivalCode,
+    outboundDate,
+    returnDate,
+    adults,
+    children,
+    infants,
+    cabinClass,
+    tripType,
+  ]);
 
   // ─── Premium calc ────────────────────────────────────
 
@@ -608,9 +679,7 @@ export default function FlightPricingTool() {
           adults,
         });
         if (returnDate) params.set("return_date", returnDate);
-        if (children && children !== "0") {
-          params.set("children", children);
-        }
+        addPassengerParams(params, adults, children, infants, cabinClass);
         params.set("departure_token", itinerary.departure_token);
 
         const res = await fetch(`/api/staff/flight-search?${params.toString()}`);
@@ -629,7 +698,7 @@ export default function FlightPricingTool() {
         setReturnLoading(false);
       }
     },
-    [adults, children, returnDate, tripType]
+    [adults, children, infants, cabinClass, returnDate, tripType]
   );
 
   // ─── Copy quote ──────────────────────────────────────
@@ -644,6 +713,10 @@ export default function FlightPricingTool() {
     if (children && children !== "0") {
       text += ` + ${children} child${children !== "1" ? "ren" : ""}`;
     }
+    if (infants && infants !== "0") {
+      text += ` + ${infants} infant${infants !== "1" ? "s" : ""}`;
+    }
+    text += ` · ${cabinClassLabel(cabinClass)}`;
     text += `\n\n`;
 
     const addItinerary = (
@@ -699,6 +772,8 @@ export default function FlightPricingTool() {
     returnDate,
     adults,
     children,
+    infants,
+    cabinClass,
     tripType,
   ]);
 
@@ -711,7 +786,22 @@ export default function FlightPricingTool() {
   const choosingReturn = tripType === "round" && !!selectedOutbound;
   const selectionComplete =
     !!selectedOutbound && (tripType === "oneway" || !!selectedReturn);
-  const travellerCount = Number(adults) + Number(children);
+  const adultCount = Number(adults);
+  const childCount = Number(children);
+  const infantCount = Number(infants);
+  const travellerCount = adultCount + childCount + infantCount;
+  const maxAdults = Math.max(1, MAX_PASSENGERS - childCount - infantCount);
+  const maxChildren = Math.max(0, MAX_PASSENGERS - adultCount - infantCount);
+  const maxInfants = Math.max(
+    0,
+    Math.min(adultCount, MAX_PASSENGERS - adultCount - childCount)
+  );
+  const passengerSummary = passengersLabel(
+    adults,
+    children,
+    infants,
+    cabinClass
+  );
   const priceUnit = travellerCount > 1 ? "total" : "per person";
   const searchSummaryDate =
     tripType === "round"
@@ -719,8 +809,8 @@ export default function FlightPricingTool() {
       : formatDateShort(outboundDate);
   const resultsDateLine =
     tripType === "round"
-      ? `Round trip · ${formatDateRange(outboundDate, returnDate)} · ${passengersLabel(adults, children)}`
-      : `${formatDateLong(outboundDate)} · ${passengersLabel(adults, children)}`;
+      ? `Round trip · ${formatDateRange(outboundDate, returnDate)} · ${passengerSummary}`
+      : `${formatDateLong(outboundDate)} · ${passengerSummary}`;
 
   const sortItineraries = (items: FlightItinerary[]): FlightItinerary[] => {
     if (sortBy === "fastest") {
@@ -1016,56 +1106,143 @@ export default function FlightPricingTool() {
                     </div>
                   )}
                   <div
-                    className={`col-span-2 min-w-0 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 sm:col-span-1 sm:px-4 sm:py-3 ${
+                    ref={passengersRef}
+                    className={`relative col-span-2 min-w-0 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]/40 sm:col-span-1 sm:px-4 sm:py-3 ${
                       tripType === "round" ? "" : "sm:col-start-2"
                     }`}
                   >
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.06em] text-[#566a84] sm:text-[10px]">
+                    <label
+                      htmlFor="flight-passengers"
+                      className="block text-[9px] font-semibold uppercase tracking-[0.06em] text-[#566a84] sm:text-[10px]"
+                    >
                       Passengers
-                    </p>
-                    <div className="flex h-6 items-center gap-1">
-                      <Select
-                        value={adults}
-                        onValueChange={(value) => value && setAdults(value)}
-                      >
-                        <SelectTrigger
-                          aria-label="Number of adults"
-                          className="h-6 w-auto gap-0.5 whitespace-nowrap border-0 bg-transparent p-0 text-[13px] font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0 sm:text-[13px]"
+                    </label>
+                    <button
+                      id="flight-passengers"
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-expanded={passengersOpen}
+                      aria-controls={
+                        passengersOpen ? "flight-passenger-panel" : undefined
+                      }
+                      title={passengerSummary}
+                      onClick={() => setPassengersOpen((open) => !open)}
+                      className="flex h-6 w-full min-w-0 items-center justify-between gap-1 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-[#002a62]/30"
+                    >
+                      <span className="truncate text-[13px] font-semibold text-[#0b1b33]">
+                        {passengerSummary}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-[#566a84] transition-transform ${
+                          passengersOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {passengersOpen && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label="Close passenger selector"
+                          tabIndex={-1}
+                          onClick={() => setPassengersOpen(false)}
+                          className="fixed inset-0 z-[65] bg-[#0b1b33]/25 sm:hidden"
+                        />
+                        <div
+                          id="flight-passenger-panel"
+                          role="dialog"
+                          aria-label="Select passengers and cabin class"
+                          className="fixed bottom-3 left-3 right-3 z-[70] max-h-[80vh] overflow-y-auto rounded-2xl border border-[#e3e9f2] bg-white p-4 text-[#0b1b33] shadow-[0_24px_60px_-18px_rgba(11,27,51,0.45)] sm:absolute sm:bottom-auto sm:left-auto sm:right-0 sm:top-full sm:z-[60] sm:mt-2 sm:max-h-none sm:w-[360px] sm:p-5"
                         >
-                          <SelectValue className="whitespace-nowrap">
-                            {adults} adult{adults === "1" ? "" : "s"}
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((count) => (
-                            <SelectItem key={count} value={String(count)}>
-                              {count} adult{count === 1 ? "" : "s"}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <span className="text-[#8a99ae]">·</span>
-                      <Select
-                        value={children}
-                        onValueChange={(value) => value && setChildren(value)}
-                      >
-                        <SelectTrigger
-                          aria-label="Number of children"
-                          className="h-6 w-auto gap-0.5 whitespace-nowrap border-0 bg-transparent p-0 text-[13px] font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0 sm:text-[13px]"
-                        >
-                          <SelectValue className="whitespace-nowrap">
-                            {children} child{children === "1" ? "" : "ren"}
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
-                            <SelectItem key={count} value={String(count)}>
-                              {count} child{count === 1 ? "" : "ren"}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <p className="text-sm font-semibold">Passengers</p>
+                              <p className="mt-0.5 text-[11px] text-[#566a84]">
+                                Maximum {MAX_PASSENGERS} passengers
+                              </p>
+                            </div>
+                            <span className="rounded-full bg-[#f5f7fb] px-2.5 py-1 text-[11px] font-semibold text-[#566a84]">
+                              {travellerCount}/{MAX_PASSENGERS}
+                            </span>
+                          </div>
+
+                          <div className="mt-2 divide-y divide-[#e9eef5]">
+                            <PassengerStepper
+                              label="Adults"
+                              hint="12+ years"
+                              value={adultCount}
+                              min={Math.max(1, infantCount)}
+                              max={maxAdults}
+                              onChange={(value) => {
+                                setAdults(String(value));
+                                setFormError(null);
+                              }}
+                            />
+                            <PassengerStepper
+                              label="Children"
+                              hint="2–12 years"
+                              value={childCount}
+                              min={0}
+                              max={maxChildren}
+                              onChange={(value) => {
+                                setChildren(String(value));
+                                setFormError(null);
+                              }}
+                            />
+                            <PassengerStepper
+                              label="Infants"
+                              hint="Up to 2 years — max 1 per adult"
+                              value={infantCount}
+                              min={0}
+                              max={maxInfants}
+                              onChange={(value) => {
+                                setInfants(String(value));
+                                setFormError(null);
+                              }}
+                            />
+                          </div>
+
+                          <div className="mt-4 border-t border-[#e9eef5] pt-4">
+                            <p className="text-sm font-semibold">Class</p>
+                            <div
+                              className="mt-2 flex flex-wrap gap-2"
+                              role="group"
+                              aria-label="Cabin class"
+                            >
+                              {CABIN_CLASS_OPTIONS.map((option) => {
+                                const active = cabinClass === option.value;
+                                return (
+                                  <button
+                                    key={option.value}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() => {
+                                      setCabinClass(option.value);
+                                      setFormError(null);
+                                    }}
+                                    className={`h-9 rounded-full border px-4 text-xs font-semibold transition-colors ${
+                                      active
+                                        ? "border-[#ff8912] bg-[#ff8912] text-[#0b1b33]"
+                                        : "border-[#d8e1ed] bg-white text-[#0b1b33] hover:bg-[#f5f7fb]"
+                                    }`}
+                                  >
+                                    {option.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setPassengersOpen(false)}
+                            className="mt-5 flex h-11 w-full items-center justify-center rounded-xl bg-[#ff8912] text-sm font-semibold text-[#0b1b33] transition-all hover:bg-[#f07c05] active:scale-[0.98]"
+                          >
+                            OK
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -1307,7 +1484,7 @@ export default function FlightPricingTool() {
             <p className="text-xs text-white/75 sm:text-sm">
               {searchSummaryDate}
               <span className="mx-1.5 text-white/40">·</span>
-              {passengersLabel(adults, children)}
+              {passengerSummary}
             </p>
             <button
               type="button"
@@ -1450,6 +1627,8 @@ export default function FlightPricingTool() {
                             tripType={tripType}
                             adults={adults}
                             childCount={children}
+                            infants={infants}
+                            cabinClass={cabinClass}
                             priceUnit={priceUnit}
                           />
                         );
@@ -1577,6 +1756,8 @@ export default function FlightPricingTool() {
                               tripType="round"
                               adults={adults}
                               childCount={children}
+                              infants={infants}
+                              cabinClass={cabinClass}
                               priceUnit={priceUnit}
                             />
                           );
@@ -1615,6 +1796,8 @@ export default function FlightPricingTool() {
             travellerCount={travellerCount}
             adults={adults}
             childCount={children}
+            infants={infants}
+            cabinClass={cabinClass}
             onCopy={copyCombinedQuote}
           />
         </div>
@@ -1665,6 +1848,65 @@ export default function FlightPricingTool() {
       )}
 
       <PortalFooter />
+    </div>
+  );
+}
+
+// ─── Passenger stepper ────────────────────────────────────
+
+function PassengerStepper({
+  label,
+  hint,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  const lowerLabel = label.toLowerCase();
+
+  return (
+    <div className="flex items-center justify-between gap-3 py-3">
+      <div className="min-w-0">
+        <p className="text-[13px] font-semibold leading-tight sm:text-sm">
+          {label}
+        </p>
+        <p className="mt-0.5 text-[11px] leading-snug text-[#566a84]">
+          {hint}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onChange(value - 1)}
+          disabled={value <= min}
+          aria-label={`Decrease ${lowerLabel}`}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dce5f0] text-[#002a62] transition-colors hover:bg-[#f5f7fb] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30"
+        >
+          <Minus className="h-4 w-4" />
+        </button>
+        <span
+          className="w-6 text-center text-sm font-semibold tabular-nums"
+          aria-live="polite"
+        >
+          {value}
+        </span>
+        <button
+          type="button"
+          onClick={() => onChange(value + 1)}
+          disabled={value >= max}
+          aria-label={`Increase ${lowerLabel}`}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dce5f0] text-[#002a62] transition-colors hover:bg-[#f5f7fb] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30"
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -1768,6 +2010,8 @@ function SelectionPanel({
   travellerCount,
   adults,
   childCount,
+  infants,
+  cabinClass,
   onCopy,
 }: {
   tripType: "round" | "oneway";
@@ -1782,6 +2026,8 @@ function SelectionPanel({
   travellerCount: number;
   adults: string;
   childCount: string;
+  infants: string;
+  cabinClass: CabinClass;
   onCopy: () => void;
 }) {
   const isRound = tripType === "round";
@@ -1875,6 +2121,8 @@ function SelectionPanel({
               returnFlight={selectedReturn}
               adults={adults}
               childCount={childCount}
+              infants={infants}
+              cabinClass={cabinClass}
               calcFinalPrice={calcFinalPrice}
             />
           )}
@@ -2065,6 +2313,8 @@ function FlightCard({
   tripType,
   adults,
   childCount,
+  infants,
+  cabinClass,
   priceUnit = "per person",
 }: {
   itinerary: FlightItinerary;
@@ -2076,6 +2326,8 @@ function FlightCard({
   tripType?: "round" | "oneway";
   adults: string;
   childCount: string;
+  infants: string;
+  cabinClass: CabinClass;
   priceUnit?: string;
 }) {
   const basePrice = itinerary.price ?? 0;
@@ -2302,6 +2554,8 @@ function FlightCard({
               tripType="oneway"
               adults={adults}
               childCount={childCount}
+              infants={infants}
+              cabinClass={cabinClass}
               calcFinalPrice={calcFinalPrice}
             />
           )}
@@ -2433,12 +2687,16 @@ function BookingOptionsInline({
   tripType,
   adults,
   childCount,
+  infants,
+  cabinClass,
   calcFinalPrice,
 }: {
   itinerary: FlightItinerary;
   tripType?: "round" | "oneway";
   adults: string;
   childCount: string;
+  infants: string;
+  cabinClass: CabinClass;
   calcFinalPrice: (base: number) => { premium: number; total: number; rate: number };
 }) {
   const [options, setOptions] = useState<BookingOption[] | null>(null);
@@ -2509,9 +2767,7 @@ function BookingOptionsInline({
       });
     }
 
-    if (childCount && childCount !== "0") {
-      params.set("children", childCount);
-    }
+    addPassengerParams(params, adults, childCount, infants, cabinClass);
 
     try {
       const res = await fetch(`/api/staff/flight-booking-options?${params.toString()}`);
@@ -2531,7 +2787,18 @@ function BookingOptionsInline({
     } finally {
       setLoading(false);
     }
-  }, [itinerary, firstFlight, lastFlight, isRoundTrip, adults, childCount, options, show]);
+  }, [
+    itinerary,
+    firstFlight,
+    lastFlight,
+    isRoundTrip,
+    adults,
+    childCount,
+    infants,
+    cabinClass,
+    options,
+    show,
+  ]);
 
   return (
     <div className="mt-3">
@@ -2633,12 +2900,16 @@ function CombinedBookingOptions({
   returnFlight,
   adults,
   childCount,
+  infants,
+  cabinClass,
   calcFinalPrice,
 }: {
   outbound: FlightItinerary;
   returnFlight: FlightItinerary;
   adults: string;
   childCount: string;
+  infants: string;
+  cabinClass: CabinClass;
   calcFinalPrice: (base: number) => { premium: number; total: number; rate: number };
 }) {
   const [options, setOptions] = useState<BookingOption[] | null>(null);
@@ -2684,9 +2955,7 @@ function CombinedBookingOptions({
       selected_flights_json: JSON.stringify(selectedFlights),
     });
 
-    if (childCount && childCount !== "0") {
-      params.set("children", childCount);
-    }
+    addPassengerParams(params, adults, childCount, infants, cabinClass);
 
     try {
       const res = await fetch(`/api/staff/flight-booking-options?${params.toString()}`);
@@ -2706,7 +2975,16 @@ function CombinedBookingOptions({
     } finally {
       setLoading(false);
     }
-  }, [outbound, returnFlight, adults, childCount, options, show]);
+  }, [
+    outbound,
+    returnFlight,
+    adults,
+    childCount,
+    infants,
+    cabinClass,
+    options,
+    show,
+  ]);
 
   return (
     <div className="mt-4 border-t border-border/60 pt-4">

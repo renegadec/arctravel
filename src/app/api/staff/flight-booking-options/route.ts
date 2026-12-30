@@ -18,6 +18,9 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") || "2";
   const adults = searchParams.get("adults") || "1";
   const children = searchParams.get("children");
+  const infantsOnLap =
+    searchParams.get("infants_on_lap") || searchParams.get("infants");
+  const travelClass = searchParams.get("travel_class");
   const selectedFlightsJson = searchParams.get("selected_flights_json");
 
   if (!departure_id || !arrival_id || !outbound_date || !selectedFlightsJson) {
@@ -47,6 +50,12 @@ export async function GET(request: NextRequest) {
 
   if (children && children !== "0") {
     serpParams.children = children;
+  }
+  if (infantsOnLap && infantsOnLap !== "0") {
+    serpParams.infants_on_lap = infantsOnLap;
+  }
+  if (travelClass && ["1", "2", "3", "4"].includes(travelClass)) {
+    serpParams.travel_class = travelClass;
   }
 
   try {

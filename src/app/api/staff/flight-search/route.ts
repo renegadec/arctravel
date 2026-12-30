@@ -17,6 +17,9 @@ export async function GET(request: NextRequest) {
   const return_date = searchParams.get("return_date");
   const adults = searchParams.get("adults") || "1";
   const children = searchParams.get("children");
+  const infantsOnLap =
+    searchParams.get("infants_on_lap") || searchParams.get("infants");
+  const travelClass = searchParams.get("travel_class");
   const type = searchParams.get("type");
   const departure_token = searchParams.get("departure_token");
 
@@ -53,6 +56,12 @@ export async function GET(request: NextRequest) {
 
   if (children && children !== "0") {
     serpParams.set("children", children);
+  }
+  if (infantsOnLap && infantsOnLap !== "0") {
+    serpParams.set("infants_on_lap", infantsOnLap);
+  }
+  if (travelClass && ["1", "2", "3", "4"].includes(travelClass)) {
+    serpParams.set("travel_class", travelClass);
   }
 
   try {

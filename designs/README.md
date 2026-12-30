@@ -38,6 +38,7 @@ The design now drives `src/app/staff/flight-pricing/page.tsx`:
 
 - landing, phone layout with mobile menu, trust strip, route cards, FAQ and portal footer
 - live search with Form → Results view switching, airport autocomplete and validation
+- passenger picker popover with adult/child/infant steppers, cabin class and a 9-passenger cap
 - Best price / Fastest / Cheapest sorting
 - round-trip two-step selection (outbound, then return), sticky selection sidebar,
   client-safe all-in total and "Copy & share with client"
