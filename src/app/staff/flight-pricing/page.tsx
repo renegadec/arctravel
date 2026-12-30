@@ -4,7 +4,6 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import {
   Plane,
-  Search,
   ArrowLeftRight,
   ArrowRight,
   ArrowLeft,
@@ -832,6 +831,14 @@ export default function FlightPricingTool() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const swapAirports = () => {
+    const departing = departureCode;
+    setDepartureCode(arrivalCode);
+    setArrivalCode(departing);
+    setFormError(null);
+    setPassengersOpen(false);
+  };
+
   const clearOutboundSelection = () => {
     setSelectedOutbound(null);
     setSelectedReturn(null);
@@ -964,158 +971,163 @@ export default function FlightPricingTool() {
               </p>
             </div>
 
-            {/* Search card */}
-            <div
-              id="flight-search-card"
-              className="rounded-2xl bg-white p-3.5 shadow-[0_12px_40px_-8px_rgba(11,27,51,0.35)] sm:p-5"
-            >
-              <div
-                className="inline-flex rounded-full bg-[#f5f7fb] p-1"
-                role="group"
-                aria-label="Trip type"
-              >
-                <button
-                  type="button"
-                  aria-pressed={tripType === "round"}
-                  onClick={() => setTripType("round")}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
-                    tripType === "round"
-                      ? "bg-white text-[#0b1b33] shadow-sm"
-                      : "text-[#566a84] hover:text-[#0b1b33]"
-                  }`}
+            {/* Search */}
+            <div id="flight-search-card" className="relative">
+              <div className="mb-3 flex justify-start sm:justify-center">
+                <div
+                  className="inline-flex rounded-full bg-white/10 p-1 backdrop-blur-sm"
+                  role="group"
+                  aria-label="Trip type"
                 >
-                  Round trip
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={tripType === "oneway"}
-                  onClick={() => setTripType("oneway")}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
-                    tripType === "oneway"
-                      ? "bg-white text-[#0b1b33] shadow-sm"
-                      : "text-[#566a84] hover:text-[#0b1b33]"
-                  }`}
-                >
-                  One way
-                </button>
-              </div>
-
-              <div className="mt-3 flex flex-col gap-2.5 xl:flex-row xl:items-stretch">
-                {/* From / swap / to */}
-                <div className="grid min-w-0 flex-1 grid-cols-1 items-stretch gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-                  <div className="min-w-0 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]/40 sm:px-4 sm:py-3">
-                    <label
-                      htmlFor="flight-from"
-                      className="block text-[9px] font-semibold uppercase tracking-[0.06em] text-[#566a84] sm:text-[10px]"
-                    >
-                      From
-                    </label>
-                    <AirportInput
-                      id="flight-from"
-                      ariaLabel="From airport"
-                      value={departureCode}
-                      onChange={(value) => {
-                        setDepartureCode(value);
-                        setFormError(null);
-                      }}
-                    />
-                  </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      const departing = departureCode;
-                      setDepartureCode(arrivalCode);
-                      setArrivalCode(departing);
-                      setFormError(null);
-                    }}
-                    className="hidden w-8 items-center justify-center rounded-xl border border-[#e3e9f2] bg-white text-[#566a84] transition-colors hover:border-[#002a62]/30 hover:bg-[#f5f7fb] active:scale-95 sm:flex sm:w-10"
-                    title="Swap airports"
-                    aria-label="Swap airports"
+                    aria-pressed={tripType === "round"}
+                    onClick={() => setTripType("round")}
+                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                      tripType === "round"
+                        ? "bg-white text-[#0b1b33] shadow-sm"
+                        : "text-white/75 hover:text-white"
+                    }`}
                   >
-                    <ArrowLeftRight className="h-4 w-4" />
+                    Round trip
                   </button>
-                  <div className="min-w-0 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]/40 sm:px-4 sm:py-3">
-                    <label
-                      htmlFor="flight-to"
-                      className="block text-[9px] font-semibold uppercase tracking-[0.06em] text-[#566a84] sm:text-[10px]"
-                    >
-                      To
-                    </label>
-                    <AirportInput
-                      id="flight-to"
-                      ariaLabel="To airport"
-                      value={arrivalCode}
-                      onChange={(value) => {
-                        setArrivalCode(value);
-                        setFormError(null);
-                      }}
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    aria-pressed={tripType === "oneway"}
+                    onClick={() => setTripType("oneway")}
+                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                      tripType === "oneway"
+                        ? "bg-white text-[#0b1b33] shadow-sm"
+                        : "text-white/75 hover:text-white"
+                    }`}
+                  >
+                    One way
+                  </button>
                 </div>
+              </div>
 
-                {/* Dates + passengers */}
-                <div
-                  className={`grid min-w-0 gap-2 ${
-                    tripType === "round"
-                      ? "grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_190px]"
-                      : "grid-cols-2 sm:grid-cols-[minmax(0,1fr)_190px]"
-                  } xl:flex-1`}
-                >
-                  <div className="min-w-0 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]/40 sm:py-3">
-                    <label
-                      htmlFor="flight-depart"
-                      className="block text-[9px] font-semibold uppercase tracking-[0.06em] text-[#566a84] sm:text-[10px]"
-                    >
-                      Depart
-                    </label>
-                    <Input
-                      id="flight-depart"
-                      type="date"
-                      value={outboundDate}
-                      min={getTodayISO()}
-                      onChange={(event) => {
-                        const value = event.target.value;
-                        setOutboundDate(value);
-                        if (tripType === "round" && returnDate < value) {
-                          setReturnDate(value);
-                        }
-                        setFormError(null);
-                      }}
-                      className="h-6 border-0 bg-transparent p-0 text-[14px] font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0 sm:text-[15px]"
-                    />
-                  </div>
-                  {tripType === "round" && (
-                    <div className="min-w-0 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]/40 sm:py-3">
+              <div className="flex flex-col gap-2.5 xl:flex-row xl:items-stretch">
+                <div className="flex min-w-0 flex-1 flex-col rounded-2xl border border-[#e3e9f2] bg-white shadow-[0_12px_40px_-8px_rgba(11,27,51,0.35)] xl:flex-row">
+                  {/* From + swap + to */}
+                  <div className="relative grid min-w-0 flex-1 grid-cols-1 sm:grid-cols-2">
+                    <div className="min-w-0 px-4 py-3 sm:py-3.5">
                       <label
-                        htmlFor="flight-return"
-                        className="block text-[9px] font-semibold uppercase tracking-[0.06em] text-[#566a84] sm:text-[10px]"
+                        htmlFor="flight-from"
+                        className="block text-[11px] font-medium text-[#566a84]"
                       >
-                        Return
+                        From
+                      </label>
+                      <AirportInput
+                        id="flight-from"
+                        ariaLabel="From airport"
+                        value={departureCode}
+                        onChange={(value) => {
+                          setDepartureCode(value);
+                          setFormError(null);
+                        }}
+                      />
+                    </div>
+                    <div className="relative min-w-0 border-t border-[#e3e9f2] px-4 py-3 sm:border-l sm:border-t-0 sm:py-3.5">
+                      <label
+                        htmlFor="flight-to"
+                        className="block text-[11px] font-medium text-[#566a84]"
+                      >
+                        To
+                      </label>
+                      <AirportInput
+                        id="flight-to"
+                        ariaLabel="To airport"
+                        value={arrivalCode}
+                        onChange={(value) => {
+                          setArrivalCode(value);
+                          setFormError(null);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={swapAirports}
+                        className="absolute left-0 top-1/2 hidden h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3e9f2] bg-white text-[#566a84] shadow-sm transition-colors hover:bg-[#f5f7fb] active:scale-95 sm:flex"
+                        title="Swap airports"
+                        aria-label="Swap airports"
+                      >
+                        <ArrowLeftRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={swapAirports}
+                      className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3e9f2] bg-white text-[#566a84] shadow-sm transition-colors hover:bg-[#f5f7fb] active:scale-95 sm:hidden"
+                      title="Swap airports"
+                      aria-label="Swap airports"
+                    >
+                      <ArrowLeftRight className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {/* Dates */}
+                  <div
+                    className={`grid border-t border-[#e3e9f2] xl:shrink-0 xl:border-l xl:border-t-0 ${
+                      tripType === "round"
+                        ? "grid-cols-2 xl:w-[330px]"
+                        : "grid-cols-1 xl:w-[180px]"
+                    }`}
+                  >
+                    <div className="min-w-0 px-4 py-3 sm:py-3.5">
+                      <label
+                        htmlFor="flight-depart"
+                        className="block text-[11px] font-medium text-[#566a84]"
+                      >
+                        Depart
                       </label>
                       <Input
-                        id="flight-return"
+                        id="flight-depart"
                         type="date"
-                        value={returnDate}
-                        min={outboundDate || getTodayISO()}
+                        value={outboundDate}
+                        min={getTodayISO()}
                         onChange={(event) => {
-                          setReturnDate(event.target.value);
+                          const value = event.target.value;
+                          setOutboundDate(value);
+                          if (tripType === "round" && returnDate < value) {
+                            setReturnDate(value);
+                          }
                           setFormError(null);
                         }}
                         className="h-6 border-0 bg-transparent p-0 text-[14px] font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0 sm:text-[15px]"
                       />
                     </div>
-                  )}
+                    {tripType === "round" && (
+                      <div className="min-w-0 border-l border-[#e3e9f2] px-4 py-3 sm:py-3.5">
+                        <label
+                          htmlFor="flight-return"
+                          className="block text-[11px] font-medium text-[#566a84]"
+                        >
+                          Return
+                        </label>
+                        <Input
+                          id="flight-return"
+                          type="date"
+                          value={returnDate}
+                          min={outboundDate || getTodayISO()}
+                          onChange={(event) => {
+                            setReturnDate(event.target.value);
+                            setFormError(null);
+                          }}
+                          className="h-6 border-0 bg-transparent p-0 text-[14px] font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0 sm:text-[15px]"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Passengers + class */}
                   <div
                     ref={passengersRef}
-                    className={`relative col-span-2 min-w-0 rounded-xl border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-2 focus-within:border-[#002a62]/40 sm:col-span-1 sm:px-4 sm:py-3 ${
-                      tripType === "round" ? "" : "sm:col-start-2"
-                    }`}
+                    className="relative min-w-0 border-t border-[#e3e9f2] px-4 py-3 sm:py-3.5 xl:w-[212px] xl:shrink-0 xl:border-l xl:border-t-0"
                   >
                     <label
                       htmlFor="flight-passengers"
-                      className="block text-[9px] font-semibold uppercase tracking-[0.06em] text-[#566a84] sm:text-[10px]"
+                      className="block text-[11px] font-medium text-[#566a84]"
                     >
-                      Passengers
+                      Passengers, class
                     </label>
                     <button
                       id="flight-passengers"
@@ -1129,7 +1141,7 @@ export default function FlightPricingTool() {
                       onClick={() => setPassengersOpen((open) => !open)}
                       className="flex h-6 w-full min-w-0 items-center justify-between gap-1 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-[#002a62]/30"
                     >
-                      <span className="truncate text-[13px] font-semibold text-[#0b1b33]">
+                      <span className="truncate text-[13px] font-semibold text-[#0b1b33] sm:text-[14px]">
                         {passengerSummary}
                       </span>
                       <ChevronDown
@@ -1256,28 +1268,30 @@ export default function FlightPricingTool() {
                     !outboundDate ||
                     (tripType === "round" && !returnDate)
                   }
-                  className="flex h-12 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#ff8912] px-6 text-[15px] font-semibold text-[#0b1b33] shadow-sm transition-all hover:bg-[#f07c05] active:scale-[0.97] disabled:opacity-50 xl:h-auto xl:w-[190px]"
+                  className="flex h-12 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#ff8912] px-6 text-[15px] font-semibold text-[#0b1b33] shadow-sm transition-all hover:bg-[#f07c05] active:scale-[0.97] disabled:opacity-50 xl:h-auto xl:w-[160px]"
                 >
                   {anyLoading ? (
-                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin" />
+                      Searching…
+                    </>
                   ) : (
-                    <Search className="h-4 w-4" />
+                    "Search flights"
                   )}
-                  {anyLoading ? "Searching..." : "Search flights"}
                 </button>
               </div>
 
               {formError && (
                 <p
                   role="alert"
-                  className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+                  className="mt-3 rounded-lg border border-red-300/40 bg-red-500/15 px-3 py-2 text-xs text-red-50"
                 >
                   {formError}
                 </p>
               )}
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="mr-1 text-xs font-medium text-[#566a84]">
+                <span className="mr-1 text-xs font-medium text-white/65">
                   Quick routes
                 </span>
                 {[
@@ -1297,7 +1311,7 @@ export default function FlightPricingTool() {
                       setArrivalCode(to);
                       setFormError(null);
                     }}
-                    className="rounded-full border border-[#e3e9f2] bg-[#f5f7fb] px-3 py-1.5 text-xs font-medium text-[#0b1b33] transition-all hover:border-[#002a62]/30 hover:bg-white active:scale-95"
+                    className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-all hover:border-white/40 hover:bg-white/20 active:scale-95"
                   >
                     <span className="inline-flex items-center gap-1">
                       {from}
@@ -1310,7 +1324,6 @@ export default function FlightPricingTool() {
             </div>
           </div>
         </section>
-
         {/* Trust strip */}
         <section className="border-b border-[#e3e9f2]/70 bg-white">
           <div className="mx-auto grid max-w-[1180px] gap-5 px-4 py-7 sm:grid-cols-3 sm:px-6 lg:px-0">
