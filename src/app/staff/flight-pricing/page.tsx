@@ -822,10 +822,9 @@ export default function FlightPricingTool() {
 
   const copyCombinedQuote = useCallback(() => {
     const clientName = preparedFor.trim();
+    if (!clientName) return;
     let text = `✈️ Arc Travel & Tours — Flight Quote\n`;
-    if (clientName) {
-      text += `Prepared for: ${clientName}\n`;
-    }
+    text += `Prepared for: ${clientName}\n`;
     text += `${departureCode.toUpperCase()} → ${arrivalCode.toUpperCase()} · ${outboundDate}`;
     if (tripType === "round") {
       text += ` → ${returnDate}`;
@@ -908,6 +907,7 @@ export default function FlightPricingTool() {
   const choosingReturn = tripType === "round" && !!selectedOutbound;
   const selectionComplete =
     !!selectedOutbound && (tripType === "oneway" || !!selectedReturn);
+  const hasPreparedFor = preparedFor.trim().length > 0;
   const adultCount = Number(adults);
   const childCount = Number(children);
   const infantCount = Number(infants);
@@ -1064,7 +1064,14 @@ export default function FlightPricingTool() {
   });
 
   const handleQuotePdf = async (mode: "share" | "download") => {
-    if (!selectionComplete || !selectedOutbound || quotePdfMode) return;
+    if (
+      !selectionComplete ||
+      !selectedOutbound ||
+      !hasPreparedFor ||
+      quotePdfMode
+    ) {
+      return;
+    }
 
     const requestId = quotePdfRequestIdRef.current + 1;
     quotePdfRequestIdRef.current = requestId;
@@ -1081,7 +1088,7 @@ export default function FlightPricingTool() {
         arrivalCode: arrivalCode.toUpperCase(),
         outboundDate,
         ...(tripType === "round" && returnDate ? { returnDate } : {}),
-        ...(preparedFor.trim() ? { preparedFor: preparedFor.trim() } : {}),
+        preparedFor: preparedFor.trim(),
         passengers: {
           adults: adultCount,
           children: childCount,
@@ -2212,7 +2219,9 @@ export default function FlightPricingTool() {
               </p>
               <p className="mt-1 truncate text-[10px] text-[#566a84]">
                 {selectionComplete
-                  ? "Includes taxes and service fees"
+                  ? hasPreparedFor
+                    ? "Includes taxes and service fees"
+                    : "Add client name to share"
                   : "Select a round-trip option"}
               </p>
             </div>
@@ -2220,9 +2229,13 @@ export default function FlightPricingTool() {
               <button
                 type="button"
                 onClick={() => void handleQuotePdf("share")}
-                disabled={!selectionComplete || quotePdfMode !== null}
+                disabled={
+                  !selectionComplete || !hasPreparedFor || quotePdfMode !== null
+                }
                 aria-label={
-                  quotePdfMode === "share"
+                  !hasPreparedFor
+                    ? "Add a client name to share itinerary PDF"
+                    : quotePdfMode === "share"
                     ? "Preparing itinerary PDF"
                     : "Share itinerary PDF"
                 }
@@ -2244,8 +2257,14 @@ export default function FlightPricingTool() {
               <button
                 type="button"
                 onClick={copyCombinedQuote}
-                disabled={!selectionComplete}
-                aria-label={copiedQuote ? "Quote copied" : "Copy quote"}
+                disabled={!selectionComplete || !hasPreparedFor}
+                aria-label={
+                  !hasPreparedFor
+                    ? "Add a client name to copy quote"
+                    : copiedQuote
+                      ? "Quote copied"
+                      : "Copy quote"
+                }
                 title={copiedQuote ? "Quote copied" : "Copy quote"}
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#d2dce9] bg-white text-[#002a62] transition-all hover:bg-[#edf2f8] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -2647,6 +2666,7 @@ function SelectionPanel({
   const isRound = tripType === "round";
   const complete =
     !!selectedOutbound && (!isRound || !!selectedReturn);
+  const hasPreparedFor = preparedFor.trim().length > 0;
 
   return (
     <aside className="h-fit rounded-2xl border border-[#e3e9f2] bg-[#f5f7fb] p-5 lg:sticky lg:top-6">
@@ -2664,7 +2684,7 @@ function SelectionPanel({
             <ol className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#566a84]">
               <li>1. Pick an outbound fare.</li>
               <li>2. Add a return if you need one.</li>
-              <li>3. Share the itinerary PDF or copy the quote.</li>
+              <li>3. Add the client&apos;s name and share the quote.</li>
             </ol>
           </div>
         </>
@@ -2698,7 +2718,9 @@ function SelectionPanel({
               className="block text-[11px] font-semibold text-[#566a84]"
             >
               Prepared for{" "}
-              <span className="font-normal text-[#8a99ae]">(optional)</span>
+              <span className="text-[#d45d00]" aria-hidden="true">
+                *
+              </span>
             </label>
             <Input
               id="quote-prepared-for"
@@ -2707,8 +2729,19 @@ function SelectionPanel({
               placeholder="Client name"
               maxLength={80}
               autoComplete="off"
+              required
+              aria-required="true"
+              aria-describedby="quote-prepared-for-hint"
               className="mt-1.5 h-10 rounded-xl border-[#d2dce9] bg-white px-3 py-2 text-sm text-[#0b1b33] shadow-none placeholder:text-[#8a99ae] focus-visible:border-[#ff8912] focus-visible:ring-[#ff8912]/20"
             />
+            <p
+              id="quote-prepared-for-hint"
+              className="mt-1.5 text-[10px] leading-relaxed text-[#566a84]"
+            >
+              {hasPreparedFor
+                ? "Shown on the PDF and copied quote."
+                : "Required before you copy, share or download this quote."}
+            </p>
           </div>
 
           <div className="mt-5 flex items-end justify-between gap-3 border-t border-[#dbe3ee] pt-4">
@@ -2725,7 +2758,7 @@ function SelectionPanel({
           <button
             type="button"
             onClick={onSharePdf}
-            disabled={!complete || quotePdfMode !== null}
+            disabled={!complete || !hasPreparedFor || quotePdfMode !== null}
             className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ff8912] px-4 text-sm font-semibold text-[#0b1b33] transition-all hover:bg-[#f07c05] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#e4eaf2] disabled:text-[#8a99ae]"
           >
             {quotePdfMode === "share" ? (
@@ -2745,7 +2778,7 @@ function SelectionPanel({
             <button
               type="button"
               onClick={onCopy}
-              disabled={!complete}
+              disabled={!complete || !hasPreparedFor}
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#d2dce9] bg-white px-2 text-[11px] font-semibold text-[#002a62] transition-all hover:bg-[#edf2f8] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {copiedQuote ? (
@@ -2763,7 +2796,7 @@ function SelectionPanel({
             <button
               type="button"
               onClick={onDownloadPdf}
-              disabled={!complete || quotePdfMode !== null}
+              disabled={!complete || !hasPreparedFor || quotePdfMode !== null}
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#d2dce9] bg-white px-2 text-[11px] font-semibold text-[#002a62] transition-all hover:bg-[#edf2f8] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {quotePdfMode === "download" ? (

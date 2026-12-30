@@ -51,8 +51,8 @@ The design now drives `src/app/staff/flight-pricing/page.tsx`:
   native share-sheet fallback to browser download
 - the quote opens with a "Your trip" banner and a grey traveller/agency band
   showing the agency name and telephone only (no postal address)
-- an optional "Prepared for" client name personalises the traveller band and
-  the copyable quote text
+- the required "Prepared for" client name personalises the traveller band and
+  the copyable quote text before the quote can be copied, shared or downloaded
 - markup bands are editable under **Dashboard → Pricing**; the portal reads the
   saved rules and never shows the base fare or markup percentage to clients
 - detailed segment view and the existing booking-options lookups are retained

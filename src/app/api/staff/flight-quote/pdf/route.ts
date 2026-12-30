@@ -57,8 +57,15 @@ export async function POST(request: NextRequest) {
 
   const parsed = flightQuoteRequestSchema.safeParse(input);
   if (!parsed.success) {
+    const missingClientName = parsed.error.issues.some(
+      (issue) => issue.path[0] === "preparedFor"
+    );
     return NextResponse.json(
-      { error: "Please re-select the flights and try again." },
+      {
+        error: missingClientName
+          ? "Add the client name before sharing this quote."
+          : "Please re-select the flights and try again.",
+      },
       { status: 400 }
     );
   }
