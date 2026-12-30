@@ -16,6 +16,8 @@ import {
   Tv,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Check,
   RefreshCw,
@@ -29,6 +31,8 @@ import {
   Route,
   Minus,
   Plus,
+  MapPin,
+  CalendarDays,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -268,6 +272,54 @@ function formatDateLong(iso: string): string {
   });
 }
 
+function formatDateField(iso: string): string {
+  const date = parseIsoDate(iso);
+  if (!date) return iso;
+  return date
+    .toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    })
+    .replace(",", "");
+}
+
+function toLocalIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getMonthStart(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+function addMonths(date: Date, months: number): Date {
+  return new Date(date.getFullYear(), date.getMonth() + months, 1);
+}
+
+function formatMonthLabel(date: Date): string {
+  return date.toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function getCalendarDays(month: Date): (Date | null)[] {
+  const year = month.getFullYear();
+  const monthIndex = month.getMonth();
+  const firstDay = new Date(year, monthIndex, 1);
+  const cells: (Date | null)[] = [];
+  for (let index = 0; index < 42; index++) {
+    const day = new Date(year, monthIndex, 1 - firstDay.getDay() + index);
+    cells.push(day.getMonth() === monthIndex ? day : null);
+  }
+  return cells;
+}
+
+const CALENDAR_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 function formatDateRange(outboundIso: string, returnIso: string): string {
   const outbound = parseIsoDate(outboundIso);
   const returning = parseIsoDate(returnIso);
@@ -348,13 +400,13 @@ function passengersLabel(
 }
 
 function getTodayISO(): string {
-  return new Date().toISOString().split("T")[0];
+  return toLocalIsoDate(new Date());
 }
 
 function getFutureISO(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().split("T")[0];
+  return toLocalIsoDate(d);
 }
 
 function getNextWeekISO(): string {
@@ -447,6 +499,13 @@ export default function FlightPricingTool() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [passengersOpen, setPassengersOpen] = useState(false);
   const passengersRef = useRef<HTMLDivElement>(null);
+  const [datePickerField, setDatePickerField] = useState<
+    "depart" | "return" | null
+  >(null);
+  const [dateViewMonth, setDateViewMonth] = useState<Date>(() =>
+    getMonthStart(parseIsoDate(getNextWeekISO()) ?? new Date())
+  );
+  const datePickerRef = useRef<HTMLDivElement>(null);
   const [markupTiers, setMarkupTiers] = useState<FlightMarkupTier[]>(() =>
     cloneDefaultFlightMarkupTiers()
   );
@@ -512,6 +571,29 @@ export default function FlightPricingTool() {
     };
   }, [passengersOpen]);
 
+  useEffect(() => {
+    if (!datePickerField) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target as Node)
+      ) {
+        setDatePickerField(null);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setDatePickerField(null);
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [datePickerField]);
+
   // ─── Search ──────────────────────────────────────────
 
   const handleSearch = useCallback(async () => {
@@ -538,6 +620,7 @@ export default function FlightPricingTool() {
     setFormError(null);
     setMobileNavOpen(false);
     setPassengersOpen(false);
+    setDatePickerField(null);
     setView("results");
     setSortBy("best");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -828,6 +911,8 @@ export default function FlightPricingTool() {
     setView("search");
     setFormError(null);
     setMobileNavOpen(false);
+    setPassengersOpen(false);
+    setDatePickerField(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -837,6 +922,37 @@ export default function FlightPricingTool() {
     setArrivalCode(departing);
     setFormError(null);
     setPassengersOpen(false);
+    setDatePickerField(null);
+  };
+
+  const openDatePicker = (field: "depart" | "return") => {
+    setPassengersOpen(false);
+    setDatePickerField(field);
+    const selectedDate = parseIsoDate(
+      field === "return" ? returnDate : outboundDate
+    );
+    setDateViewMonth(getMonthStart(selectedDate ?? new Date()));
+  };
+
+  const selectDate = (iso: string) => {
+    if (datePickerField === "depart") {
+      setOutboundDate(iso);
+      setFormError(null);
+      if (tripType === "round") {
+        if (returnDate < iso) setReturnDate(iso);
+        setDatePickerField("return");
+      } else {
+        setDatePickerField(null);
+      }
+      return;
+    }
+
+    if (datePickerField === "return") {
+      if (iso < outboundDate) return;
+      setReturnDate(iso);
+      setFormError(null);
+      setDatePickerField(null);
+    }
   };
 
   const clearOutboundSelection = () => {
@@ -982,7 +1098,10 @@ export default function FlightPricingTool() {
                   <button
                     type="button"
                     aria-pressed={tripType === "round"}
-                    onClick={() => setTripType("round")}
+                    onClick={() => {
+                      setTripType("round");
+                      setDatePickerField(null);
+                    }}
                     className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
                       tripType === "round"
                         ? "bg-white text-[#0b1b33] shadow-sm"
@@ -994,7 +1113,10 @@ export default function FlightPricingTool() {
                   <button
                     type="button"
                     aria-pressed={tripType === "oneway"}
-                    onClick={() => setTripType("oneway")}
+                    onClick={() => {
+                      setTripType("oneway");
+                      setDatePickerField(null);
+                    }}
                     className={`rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
                       tripType === "oneway"
                         ? "bg-white text-[#0b1b33] shadow-sm"
@@ -1037,6 +1159,7 @@ export default function FlightPricingTool() {
                       <AirportInput
                         id="flight-to"
                         ariaLabel="To airport"
+                        menuAlign="right"
                         value={arrivalCode}
                         onChange={(value) => {
                           setArrivalCode(value);
@@ -1066,55 +1189,80 @@ export default function FlightPricingTool() {
 
                   {/* Dates */}
                   <div
-                    className={`grid border-t border-[#e3e9f2] xl:shrink-0 xl:border-l xl:border-t-0 ${
+                    ref={datePickerRef}
+                    className={`relative grid border-t border-[#e3e9f2] xl:shrink-0 xl:border-l xl:border-t-0 ${
                       tripType === "round"
                         ? "grid-cols-2 xl:w-[330px]"
                         : "grid-cols-1 xl:w-[180px]"
                     }`}
                   >
-                    <div className="min-w-0 px-4 py-3 sm:py-3.5">
-                      <label
-                        htmlFor="flight-depart"
-                        className="block text-[11px] font-medium text-[#566a84]"
-                      >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        datePickerField === "depart"
+                          ? setDatePickerField(null)
+                          : openDatePicker("depart")
+                      }
+                      aria-haspopup="dialog"
+                      aria-expanded={datePickerField === "depart"}
+                      aria-controls={
+                        datePickerField ? "flight-date-picker" : undefined
+                      }
+                      className={`relative min-w-0 px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#002a62]/30 sm:py-3.5 ${
+                        tripType === "oneway" ? "pr-10" : ""
+                      } ${datePickerField === "depart" ? "bg-[#f4f9ff]" : "hover:bg-[#f8fbff]"}`}
+                    >
+                      <span className="block text-[11px] font-medium text-[#566a84]">
                         Depart
-                      </label>
-                      <Input
-                        id="flight-depart"
-                        type="date"
-                        value={outboundDate}
-                        min={getTodayISO()}
-                        onChange={(event) => {
-                          const value = event.target.value;
-                          setOutboundDate(value);
-                          if (tripType === "round" && returnDate < value) {
-                            setReturnDate(value);
-                          }
-                          setFormError(null);
-                        }}
-                        className="h-6 border-0 bg-transparent p-0 text-[14px] font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0 sm:text-[15px]"
-                      />
-                    </div>
+                      </span>
+                      <span className="mt-0.5 block truncate text-[14px] font-semibold text-[#0b1b33] sm:text-[15px]">
+                        {formatDateField(outboundDate)}
+                      </span>
+                      {tripType === "oneway" && (
+                        <CalendarDays className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#566a84]" />
+                      )}
+                    </button>
                     {tripType === "round" && (
-                      <div className="min-w-0 border-l border-[#e3e9f2] px-4 py-3 sm:py-3.5">
-                        <label
-                          htmlFor="flight-return"
-                          className="block text-[11px] font-medium text-[#566a84]"
-                        >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          datePickerField === "return"
+                            ? setDatePickerField(null)
+                            : openDatePicker("return")
+                        }
+                        aria-haspopup="dialog"
+                        aria-expanded={datePickerField === "return"}
+                        aria-controls={
+                          datePickerField ? "flight-date-picker" : undefined
+                        }
+                        className={`relative min-w-0 border-l border-[#e3e9f2] px-4 py-3 pr-10 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#002a62]/30 sm:py-3.5 ${
+                          datePickerField === "return"
+                            ? "bg-[#f4f9ff]"
+                            : "hover:bg-[#f8fbff]"
+                        }`}
+                      >
+                        <span className="block text-[11px] font-medium text-[#566a84]">
                           Return
-                        </label>
-                        <Input
-                          id="flight-return"
-                          type="date"
-                          value={returnDate}
-                          min={outboundDate || getTodayISO()}
-                          onChange={(event) => {
-                            setReturnDate(event.target.value);
-                            setFormError(null);
-                          }}
-                          className="h-6 border-0 bg-transparent p-0 text-[14px] font-semibold text-[#0b1b33] shadow-none focus-visible:ring-0 sm:text-[15px]"
-                        />
-                      </div>
+                        </span>
+                        <span className="mt-0.5 block truncate text-[14px] font-semibold text-[#0b1b33] sm:text-[15px]">
+                          {formatDateField(returnDate)}
+                        </span>
+                        <CalendarDays className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#566a84]" />
+                      </button>
+                    )}
+                    {datePickerField && (
+                      <DatePickerPanel
+                        field={datePickerField}
+                        viewMonth={dateViewMonth}
+                        tripType={tripType}
+                        outboundDate={outboundDate}
+                        returnDate={returnDate}
+                        onShiftMonth={(delta) =>
+                          setDateViewMonth((month) => addMonths(month, delta))
+                        }
+                        onSelectDate={selectDate}
+                        onClose={() => setDatePickerField(null)}
+                      />
                     )}
                   </div>
 
@@ -1138,7 +1286,10 @@ export default function FlightPricingTool() {
                         passengersOpen ? "flight-passenger-panel" : undefined
                       }
                       title={passengerSummary}
-                      onClick={() => setPassengersOpen((open) => !open)}
+                      onClick={() => {
+                        setDatePickerField(null);
+                        setPassengersOpen((open) => !open);
+                      }}
                       className="flex h-6 w-full min-w-0 items-center justify-between gap-1 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-[#002a62]/30"
                     >
                       <span className="truncate text-[13px] font-semibold text-[#0b1b33] sm:text-[14px]">
@@ -1865,6 +2016,182 @@ export default function FlightPricingTool() {
   );
 }
 
+// ─── Date range picker ────────────────────────────────────
+
+function DatePickerPanel({
+  field,
+  viewMonth,
+  tripType,
+  outboundDate,
+  returnDate,
+  onShiftMonth,
+  onSelectDate,
+  onClose,
+}: {
+  field: "depart" | "return";
+  viewMonth: Date;
+  tripType: "round" | "oneway";
+  outboundDate: string;
+  returnDate: string;
+  onShiftMonth: (delta: number) => void;
+  onSelectDate: (iso: string) => void;
+  onClose: () => void;
+}) {
+  const todayIso = getTodayISO();
+  const currentMonth = getMonthStart(parseIsoDate(todayIso) ?? new Date());
+  const canGoPrevious = viewMonth.getTime() > currentMonth.getTime();
+  const months = [viewMonth, addMonths(viewMonth, 1)];
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Close date picker"
+        tabIndex={-1}
+        onClick={onClose}
+        className="fixed inset-0 z-[65] bg-[#0b1b33]/25 sm:hidden"
+      />
+      <div
+        id="flight-date-picker"
+        role="dialog"
+        aria-label={field === "return" ? "Return date picker" : "Outbound date picker"}
+        className="fixed bottom-3 left-3 right-3 z-[70] max-h-[85vh] overflow-y-auto rounded-2xl border border-[#e3e9f2] bg-white p-4 text-[#0b1b33] shadow-[0_24px_60px_-18px_rgba(11,27,51,0.45)] sm:absolute sm:bottom-auto sm:left-0 sm:right-auto sm:top-full sm:z-[60] sm:mt-2 sm:max-h-none sm:w-[640px] sm:max-w-[calc(100vw-2rem)] sm:p-5"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[17px] font-semibold">
+              {field === "return" ? "Return date" : "Outbound date"}
+            </p>
+            <p className="mt-1 text-xs text-[#566a84]">
+              {field === "return"
+                ? "Choose a date after your outbound flight."
+                : "Pick your departure date, then your return."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close date picker"
+            className="rounded-full p-2 text-[#566a84] transition-colors hover:bg-[#f5f7fb] hover:text-[#002a62]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => onShiftMonth(-1)}
+            disabled={!canGoPrevious}
+            aria-label="Previous month"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#566a84] transition-colors hover:bg-[#f5f7fb] disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <div className="grid flex-1 grid-cols-1 gap-6 text-center sm:grid-cols-2">
+            <p className="text-sm font-semibold">{formatMonthLabel(months[0])}</p>
+            <p className="hidden text-sm font-semibold sm:block">
+              {formatMonthLabel(months[1])}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onShiftMonth(1)}
+            aria-label="Next month"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#566a84] transition-colors hover:bg-[#f5f7fb]"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {months.map((month, monthIndex) => (
+            <div
+              key={month.toISOString()}
+              className={monthIndex === 1 ? "hidden sm:block" : ""}
+            >
+              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-[#8a99ae]">
+                {CALENDAR_WEEKDAYS.map((weekday) => (
+                  <span key={weekday} className="py-1">
+                    {weekday}
+                  </span>
+                ))}
+              </div>
+              <div className="mt-1 grid grid-cols-7 gap-1">
+                {getCalendarDays(month).map((day, dayIndex) => {
+                  if (!day) {
+                    return (
+                      <span
+                        key={dayIndex}
+                        aria-hidden="true"
+                        className="h-10"
+                      />
+                    );
+                  }
+
+                  const iso = toLocalIsoDate(day);
+                  const disabled =
+                    iso < todayIso ||
+                    (field === "return" && iso < outboundDate);
+                  const isStart = iso === outboundDate;
+                  const isEnd =
+                    tripType === "round" && !!returnDate && iso === returnDate;
+                  const inRange =
+                    tripType === "round" &&
+                    !!outboundDate &&
+                    !!returnDate &&
+                    iso > outboundDate &&
+                    iso < returnDate;
+                  const isSelected = isStart || isEnd;
+                  const isToday = iso === todayIso;
+
+                  return (
+                    <button
+                      key={iso}
+                      type="button"
+                      onClick={() => onSelectDate(iso)}
+                      disabled={disabled}
+                      aria-pressed={isSelected}
+                      aria-current={isToday ? "date" : undefined}
+                      title={isToday ? "Today" : undefined}
+                      className={`flex h-10 w-full items-center justify-center rounded-full text-[13px] font-medium transition-colors ${
+                        isSelected
+                          ? "bg-[#002a62] text-white shadow-sm"
+                          : inRange
+                            ? "bg-[#e9f0f8] text-[#002a62] hover:bg-[#dfe9f5]"
+                            : disabled
+                              ? "cursor-not-allowed text-[#c5cfdd]"
+                              : "text-[#0b1b33] hover:bg-[#f1f5fb]"
+                      } ${
+                        isToday && !isSelected
+                          ? "ring-1 ring-inset ring-[#ff8912]"
+                          : ""
+                      }`}
+                    >
+                      {day.getDate()}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-3 flex items-center gap-2 text-[11px] text-[#566a84]">
+          <span className="h-2 w-2 rounded-full bg-[#ff8912]" />
+          Today
+          <span className="mx-1 h-3 w-px bg-[#e3e9f2]" />
+          {field === "return"
+            ? "Return dates before your outbound date are disabled."
+            : tripType === "round"
+              ? "Select an outbound date to continue to the return date."
+              : "Select your travel date."}
+        </p>
+      </div>
+    </>
+  );
+}
+
 // ─── Passenger stepper ────────────────────────────────────
 
 function PassengerStepper({
@@ -2234,11 +2561,13 @@ function AirportInput({
   onChange,
   id,
   ariaLabel,
+  menuAlign = "left",
 }: {
   value: string;
   onChange: (v: string) => void;
   id?: string;
   ariaLabel?: string;
+  menuAlign?: "left" | "right";
 }) {
   const [focused, setFocused] = useState(false);
   const [inputValue, setInputValue] = useState(value);
@@ -2281,33 +2610,46 @@ function AirportInput({
         className="h-6 w-full truncate border-0 bg-transparent p-0 text-[14px] font-semibold text-[#0b1b33] shadow-none placeholder:font-normal placeholder:text-[#8a99ae] focus-visible:border-0 focus-visible:ring-0 sm:text-[16px]"
       />
       {filtered.length > 0 && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-full overflow-hidden rounded-xl border border-[#e3e9f2] bg-white shadow-xl sm:min-w-[320px] sm:w-auto">
-          {filtered.map((airport) => (
+        <div
+          role="listbox"
+          aria-label="Airport matches"
+          className={`absolute top-full z-[70] mt-2 w-full max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[#e3e9f2] bg-white shadow-[0_24px_60px_-18px_rgba(11,27,51,0.35)] sm:w-[380px] ${
+            menuAlign === "right" ? "right-0" : "left-0"
+          }`}
+        >
+          {filtered.map((airport) => {
+            const isCurrent = airport.code === value.toUpperCase();
+            return (
             <button
               key={airport.code}
               type="button"
+              role="option"
+              aria-selected={isCurrent}
               onMouseDown={(event) => {
                 event.preventDefault();
                 setInputValue(airport.code);
                 onChange(airport.code);
                 setFocused(false);
               }}
-              className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-primary/5"
+              className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#f7faff] focus-visible:bg-[#f7faff] focus-visible:outline-none ${
+                isCurrent ? "bg-[#f7faff]" : ""
+              }`}
             >
-              <span className="flex h-8 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
+              <MapPin className="h-5 w-5 shrink-0 text-[#8a99ae]" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-medium text-[#0b1b33]">
+                  {airport.city}, {airport.country}
+                </span>
+                <span className="mt-0.5 block truncate text-[11px] text-[#566a84]">
+                  {airport.name}
+                </span>
+              </span>
+              <span className="shrink-0 text-xs font-semibold tracking-[0.08em] text-[#566a84]">
                 {airport.code}
               </span>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground">{airport.city}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {airport.name}
-                </p>
-              </div>
-              <span className="ml-3 hidden shrink-0 text-xs text-muted-foreground sm:inline">
-                {airport.country}
-              </span>
             </button>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
