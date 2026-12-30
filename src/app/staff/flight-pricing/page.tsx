@@ -34,6 +34,8 @@ import {
   MapPin,
   CalendarDays,
   Info,
+  Share2,
+  Download,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -41,6 +43,13 @@ import {
   cloneDefaultFlightMarkupTiers,
   type FlightMarkupTier,
 } from "@/lib/flight-markup";
+import type { FlightQuoteLeg, FlightQuotePayload } from "@/lib/flight-quote";
+import {
+  FlightQuotePdfError,
+  requestFlightQuotePdf,
+  saveFlightQuotePdf,
+  shareOrSaveFlightQuotePdf,
+} from "@/lib/flight-quote-client";
 
 // ─── Types ───────────────────────────────────────────────
 
@@ -541,6 +550,19 @@ export default function FlightPricingTool() {
   // Expanded cards
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [copiedQuote, setCopiedQuote] = useState(false);
+  const [quotePdfRequest, setQuotePdfRequest] = useState<{
+    id: number;
+    key: string;
+    mode: "share" | "download";
+  } | null>(null);
+  const [quotePdfToast, setQuotePdfToast] = useState<{
+    kind: "success" | "error";
+    message: string;
+    id: number;
+    key: string;
+  } | null>(null);
+  const quotePdfControllerRef = useRef<AbortController | null>(null);
+  const quotePdfRequestIdRef = useRef(0);
 
   // Pricing rules live in the dashboard. Fall back to the built-in defaults
   // until this request finishes, or if the database is unavailable.
@@ -956,6 +978,168 @@ export default function FlightPricingTool() {
           ];
         })()
       : [];
+
+  // ─── Client-ready PDF ───────────────────────────────
+
+  const quoteSelectionKey = [
+    tripType,
+    departureCode,
+    arrivalCode,
+    outboundDate,
+    returnDate,
+    adults,
+    children,
+    infants,
+    cabinClass,
+    selectedOutbound ? itineraryKey(selectedOutbound) : "no-outbound",
+    selectedReturn ? itineraryKey(selectedReturn) : "no-return",
+  ].join("|");
+  const quotePdfMode =
+    quotePdfRequest?.key === quoteSelectionKey ? quotePdfRequest.mode : null;
+  const quotePdfNotice =
+    quotePdfToast?.key === quoteSelectionKey ? quotePdfToast : null;
+
+  // A PDF request is tied to one exact selection. If the staff member changes
+  // a flight, passenger count or date, cancel the stale request. The request
+  // and toast carry their selection key, so stale feedback is never shown for
+  // the new itinerary.
+  useEffect(() => {
+    quotePdfControllerRef.current?.abort();
+    quotePdfControllerRef.current = null;
+  }, [quoteSelectionKey]);
+
+  useEffect(
+    () => () => {
+      quotePdfControllerRef.current?.abort();
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!quotePdfToast) return;
+    const timer = window.setTimeout(() => setQuotePdfToast(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [quotePdfToast]);
+
+  const notifyQuotePdf = (
+    kind: "success" | "error",
+    message: string
+  ) => {
+    setQuotePdfToast({ kind, message, id: Date.now(), key: quoteSelectionKey });
+  };
+
+  const toQuoteLeg = (itinerary: FlightItinerary): FlightQuoteLeg => ({
+    flights: itinerary.flights.map((segment) => ({
+      airline: segment.airline,
+      flightNumber: segment.flight_number,
+      cabin: segment.travel_class || cabinClassLabel(cabinClass),
+      from: {
+        code: segment.departure_airport.id.toUpperCase(),
+        name: segment.departure_airport.name,
+        city: airportCity(segment.departure_airport.id),
+        time: segment.departure_airport.time,
+      },
+      to: {
+        code: segment.arrival_airport.id.toUpperCase(),
+        name: segment.arrival_airport.name,
+        city: airportCity(segment.arrival_airport.id),
+        time: segment.arrival_airport.time,
+      },
+      duration: segment.duration,
+    })),
+    layovers: itinerary.layovers.map((layover) => ({
+      code: layover.id.toUpperCase(),
+      name: layover.name,
+      duration: layover.duration,
+      overnight: layover.overnight,
+    })),
+    totalDuration: itinerary.total_duration,
+    fare: itinerary.price ?? 0,
+  });
+
+  const handleQuotePdf = async (mode: "share" | "download") => {
+    if (!selectionComplete || !selectedOutbound || quotePdfMode) return;
+
+    const requestId = quotePdfRequestIdRef.current + 1;
+    quotePdfRequestIdRef.current = requestId;
+    const controller = new AbortController();
+    quotePdfControllerRef.current?.abort();
+    quotePdfControllerRef.current = controller;
+    setQuotePdfRequest({ id: requestId, key: quoteSelectionKey, mode });
+    setQuotePdfToast(null);
+
+    try {
+      const payload: FlightQuotePayload = {
+        tripType,
+        departureCode: departureCode.toUpperCase(),
+        arrivalCode: arrivalCode.toUpperCase(),
+        outboundDate,
+        ...(tripType === "round" && returnDate ? { returnDate } : {}),
+        passengers: {
+          adults: adultCount,
+          children: childCount,
+          infants: infantCount,
+          cabinClass: cabinClassLabel(cabinClass),
+        },
+        outbound: toQuoteLeg(selectedOutbound),
+        ...(tripType === "round" && selectedReturn
+          ? { return: toQuoteLeg(selectedReturn) }
+          : {}),
+      };
+      const { blob, filename } = await requestFlightQuotePdf(
+        payload,
+        controller.signal
+      );
+      if (controller.signal.aborted) return;
+
+      if (mode === "download") {
+        saveFlightQuotePdf(blob, filename);
+        notifyQuotePdf(
+          "success",
+          "PDF downloaded — ready to attach to your message."
+        );
+        return;
+      }
+
+      const outcome = await shareOrSaveFlightQuotePdf(
+        blob,
+        filename,
+        `Flight itinerary — ${departureCode.toUpperCase()} to ${arrivalCode.toUpperCase()}`
+      );
+      if (outcome === "shared") {
+        notifyQuotePdf("success", "Itinerary shared.");
+      } else if (outcome === "downloaded") {
+        notifyQuotePdf(
+          "success",
+          "PDF downloaded — ready to attach to your message."
+        );
+      }
+    } catch (error) {
+      if (
+        controller.signal.aborted ||
+        (error instanceof DOMException && error.name === "AbortError")
+      ) {
+        return;
+      }
+      if (error instanceof FlightQuotePdfError && error.status === 401) {
+        window.location.href = "/staff/login";
+        return;
+      }
+      notifyQuotePdf(
+        "error",
+        error instanceof Error && error.message
+          ? error.message
+          : "Could not prepare the itinerary PDF. Please try again."
+      );
+    } finally {
+      if (quotePdfControllerRef.current === controller) {
+        quotePdfControllerRef.current = null;
+      }
+      setQuotePdfRequest((current) =>
+        current?.id === requestId ? null : current
+      );
+    }
+  };
 
   const openSearch = () => {
     setView("search");
@@ -1994,6 +2178,9 @@ export default function FlightPricingTool() {
             infants={infants}
             cabinClass={cabinClass}
             onCopy={copyCombinedQuote}
+            quotePdfMode={quotePdfMode}
+            onSharePdf={() => void handleQuotePdf("share")}
+            onDownloadPdf={() => void handleQuotePdf("download")}
           />
         </div>
       </div>
@@ -2020,25 +2207,62 @@ export default function FlightPricingTool() {
                   : "Select a round-trip option"}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={copyCombinedQuote}
-              disabled={!selectionComplete}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ff8912] px-4 text-xs font-semibold text-[#0b1b33] transition-all hover:bg-[#f07c05] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#e4eaf2] disabled:text-[#8a99ae]"
-            >
-              {copiedQuote ? (
-                <>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleQuotePdf("share")}
+                disabled={!selectionComplete || quotePdfMode !== null}
+                aria-label={
+                  quotePdfMode === "share"
+                    ? "Preparing itinerary PDF"
+                    : "Share itinerary PDF"
+                }
+                title="Share itinerary PDF"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ff8912] px-3 text-xs font-semibold text-[#0b1b33] transition-all hover:bg-[#f07c05] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#e4eaf2] disabled:text-[#8a99ae]"
+              >
+                {quotePdfMode === "share" ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    Preparing
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-4 w-4" />
+                    Share PDF
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={copyCombinedQuote}
+                disabled={!selectionComplete}
+                aria-label={copiedQuote ? "Quote copied" : "Copy quote"}
+                title={copiedQuote ? "Quote copied" : "Copy quote"}
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#d2dce9] bg-white text-[#002a62] transition-all hover:bg-[#edf2f8] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {copiedQuote ? (
                   <Check className="h-4 w-4" />
-                  Copied
-                </>
-              ) : (
-                <>
+                ) : (
                   <Copy className="h-4 w-4" />
-                  Copy quote
-                </>
-              )}
-            </button>
+                )}
+              </button>
+            </div>
           </div>
+        </div>
+      )}
+
+      {quotePdfNotice && (
+        <div
+          key={quotePdfNotice.id}
+          role="status"
+          aria-live="polite"
+          className={`pointer-events-none fixed inset-x-4 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-xl px-4 py-3 text-center text-xs font-semibold shadow-xl lg:bottom-6 ${
+            quotePdfNotice.kind === "error"
+              ? "bg-red-600 text-white"
+              : "bg-[#0b1b33] text-white"
+          }`}
+        >
+          {quotePdfNotice.message}
         </div>
       )}
 
@@ -2384,6 +2608,9 @@ function SelectionPanel({
   infants,
   cabinClass,
   onCopy,
+  quotePdfMode,
+  onSharePdf,
+  onDownloadPdf,
 }: {
   tripType: "round" | "oneway";
   selectedOutbound: FlightItinerary | null;
@@ -2400,6 +2627,9 @@ function SelectionPanel({
   infants: string;
   cabinClass: CabinClass;
   onCopy: () => void;
+  quotePdfMode: "share" | "download" | null;
+  onSharePdf: () => void;
+  onDownloadPdf: () => void;
 }) {
   const isRound = tripType === "round";
   const complete =
@@ -2421,7 +2651,7 @@ function SelectionPanel({
             <ol className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#566a84]">
               <li>1. Pick an outbound fare.</li>
               <li>2. Add a return if you need one.</li>
-              <li>3. Copy the quote and send it to your traveller.</li>
+              <li>3. Share the itinerary PDF or copy the quote.</li>
             </ol>
           </div>
         </>
@@ -2462,22 +2692,61 @@ function SelectionPanel({
 
           <button
             type="button"
-            onClick={onCopy}
-            disabled={!complete}
+            onClick={onSharePdf}
+            disabled={!complete || quotePdfMode !== null}
             className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ff8912] px-4 text-sm font-semibold text-[#0b1b33] transition-all hover:bg-[#f07c05] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#e4eaf2] disabled:text-[#8a99ae]"
           >
-            {copiedQuote ? (
+            {quotePdfMode === "share" ? (
               <>
-                <Check className="h-4 w-4" />
-                Quote copied
+                <RefreshCw className="h-4 w-4 animate-spin" />
+                Preparing PDF…
               </>
             ) : (
               <>
-                <Copy className="h-4 w-4" />
-                Copy &amp; share with client
+                <Share2 className="h-4 w-4" />
+                Share itinerary PDF
               </>
             )}
           </button>
+
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={onCopy}
+              disabled={!complete}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#d2dce9] bg-white px-2 text-[11px] font-semibold text-[#002a62] transition-all hover:bg-[#edf2f8] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {copiedQuote ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  Copy quote
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={onDownloadPdf}
+              disabled={!complete || quotePdfMode !== null}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#d2dce9] bg-white px-2 text-[11px] font-semibold text-[#002a62] transition-all hover:bg-[#edf2f8] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {quotePdfMode === "download" ? (
+                <>
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                  Preparing…
+                </>
+              ) : (
+                <>
+                  <Download className="h-3.5 w-3.5" />
+                  Download PDF
+                </>
+              )}
+            </button>
+          </div>
 
           <p className="mt-3 text-[11px] leading-relaxed text-[#566a84]">
             {travellerCount === 1

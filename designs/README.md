@@ -44,7 +44,10 @@ The design now drives `src/app/staff/flight-pricing/page.tsx`:
 - leg-by-leg result cards with dates, route timelines, paired outbound + return
   legs and a "More details about the flight" panel
 - round-trip two-step selection (outbound, then return), sticky selection sidebar,
-  client-safe all-in total and "Copy & share with client"
+  client-safe all-in total, copyable quote text and a branded shareable PDF
+- "Share itinerary PDF" in the selection sidebar and mobile action bar; the
+  A4 quote includes both legs, traveller details and the all-in fare, with a
+  native share-sheet fallback to browser download
 - markup bands are editable under **Dashboard → Pricing**; the portal reads the
   saved rules and never shows the base fare or markup percentage to clients
 - detailed segment view and the existing booking-options lookups are retained
