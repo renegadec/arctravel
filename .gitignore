@@ -42,6 +42,3 @@ next-env.d.ts
 
 # local working files (tickets, generated docs)
 work/
-
-# local reference import from a third-party site
-designs/kissandfly-ref.zob
