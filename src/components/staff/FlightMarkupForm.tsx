@@ -199,44 +199,46 @@ export default function FlightMarkupForm({
                   </div>
                 </div>
 
-                <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:hidden">
-                    Markup
-                  </label>
-                  <div className="relative mt-1 w-[110px] sm:mt-0">
-                    <Input
-                      aria-label={`Band ${index + 1} markup percentage`}
-                      type="number"
-                      inputMode="decimal"
-                      min={0}
-                      max={500}
-                      step={0.5}
-                      value={tier.rate}
-                      onChange={(event) =>
-                        updateTier(index, {
-                          rate:
-                            event.target.value === ""
-                              ? 0
-                              : Number(event.target.value),
-                        })
-                      }
-                      className="h-9 pr-7 text-sm"
-                    />
-                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                      %
-                    </span>
+                <div className="flex items-end justify-between gap-3 sm:contents">
+                  <div>
+                    <label className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:hidden">
+                      Markup
+                    </label>
+                    <div className="relative mt-1 w-[110px] sm:mt-0">
+                      <Input
+                        aria-label={`Band ${index + 1} markup percentage`}
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        max={500}
+                        step={0.5}
+                        value={tier.rate}
+                        onChange={(event) =>
+                          updateTier(index, {
+                            rate:
+                              event.target.value === ""
+                                ? 0
+                                : Number(event.target.value),
+                          })
+                        }
+                        className="h-9 pr-7 text-sm"
+                      />
+                      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                        %
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                <button
-                  type="button"
-                  onClick={() => removeBand(index)}
-                  disabled={tiers.length <= 1}
-                  aria-label={`Remove band ${index + 1}`}
-                  className="flex h-9 w-9 items-center justify-center justify-self-start rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 sm:justify-self-center"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => removeBand(index)}
+                    disabled={tiers.length <= 1}
+                    aria-label={`Remove band ${index + 1}`}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-30 sm:justify-self-center"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             );
           })}

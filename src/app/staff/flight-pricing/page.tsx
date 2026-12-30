@@ -709,6 +709,8 @@ export default function FlightPricingTool() {
   const allErrors = legs.every((leg) => leg.error && !leg.loading);
   const anyLoading = legs.some((leg) => leg.loading) || totalLoading;
   const choosingReturn = tripType === "round" && !!selectedOutbound;
+  const selectionComplete =
+    !!selectedOutbound && (tripType === "oneway" || !!selectedReturn);
   const travellerCount = Number(adults) + Number(children);
   const priceUnit = travellerCount > 1 ? "total" : "per person";
   const searchSummaryDate =
@@ -1287,7 +1289,7 @@ export default function FlightPricingTool() {
             <button
               type="button"
               onClick={openSearch}
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-white/80 transition-colors hover:text-white"
+              className="-mr-2 inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               New search
@@ -1310,7 +1312,7 @@ export default function FlightPricingTool() {
             <button
               type="button"
               onClick={openSearch}
-              className="self-start rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#002a62] transition hover:bg-white/90 sm:self-auto"
+              className="inline-flex h-10 items-center self-start rounded-full bg-white px-4 text-xs font-semibold text-[#002a62] transition hover:bg-white/90 sm:self-auto"
             >
               Edit search
             </button>
@@ -1319,7 +1321,11 @@ export default function FlightPricingTool() {
       </section>
 
       {/* Results body */}
-      <div className="mx-auto max-w-[1180px] px-4 pb-14 pt-6 sm:px-6 sm:pt-8 lg:px-0">
+      <div
+        className={`mx-auto max-w-[1180px] px-4 pt-6 sm:px-6 sm:pt-8 lg:px-0 lg:pb-14 ${
+          selectedOutbound ? "pb-28" : "pb-14"
+        }`}
+      >
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-7">
           <div className="min-w-0">
             <h1 className="text-[25px] font-semibold leading-tight tracking-[-0.01em] sm:text-[30px]">
@@ -1613,6 +1619,50 @@ export default function FlightPricingTool() {
           />
         </div>
       </div>
+
+      {/* On phones, keep the price and share action within reach while the
+          traveller is choosing from the list. */}
+      {selectedOutbound && (
+        <div
+          role="region"
+          aria-label="Current flight selection"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#dbe3ee] bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_28px_rgba(11,27,51,0.12)] backdrop-blur lg:hidden"
+        >
+          <div className="mx-auto flex max-w-[720px] items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#566a84]">
+                {selectionComplete ? "Total" : "Estimated total"}
+              </p>
+              <p className="mt-0.5 text-[19px] font-bold leading-none tracking-tight text-[#0b1b33]">
+                US${combinedFinal.total.toFixed(2)}
+              </p>
+              <p className="mt-1 truncate text-[10px] text-[#566a84]">
+                {selectionComplete
+                  ? "Includes taxes and service fees"
+                  : "Choose a return flight"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={copyCombinedQuote}
+              disabled={!selectionComplete}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ff8912] px-4 text-xs font-semibold text-[#0b1b33] transition-all hover:bg-[#f07c05] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#e4eaf2] disabled:text-[#8a99ae]"
+            >
+              {copiedQuote ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" />
+                  Copy quote
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
 
       <PortalFooter />
     </div>
@@ -2128,7 +2178,7 @@ function FlightCard({
             type="button"
             onClick={onSelect}
             aria-pressed={selected}
-            className={`inline-flex h-10 min-w-[84px] items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-all active:scale-95 sm:text-sm ${
+            className={`inline-flex h-11 min-w-[92px] items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-all active:scale-95 sm:text-sm ${
               selected
                 ? "bg-[#002a62] text-white shadow-md"
                 : "bg-[#ff8912] text-[#0b1b33] hover:bg-[#f07c05]"
@@ -2146,13 +2196,13 @@ function FlightCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-[#e9eef5] px-4 py-2.5 sm:px-5">
+      <div className="flex items-center justify-between gap-3 border-t border-[#e9eef5] px-4 py-1 sm:px-5 sm:py-2.5">
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={onToggle}
             aria-expanded={expanded}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#566a84] transition-colors hover:text-[#002a62]"
+            className="inline-flex min-h-10 items-center gap-1 text-xs font-medium text-[#566a84] transition-colors hover:text-[#002a62] sm:min-h-0"
           >
             {expanded ? "Hide details" : "Flight details"}
             {expanded ? (
