@@ -446,6 +446,18 @@ function itineraryKey(itinerary: FlightItinerary): string {
   ].join("-");
 }
 
+function itineraryAirlineSignature(itinerary: FlightItinerary): string {
+  return Array.from(
+    new Set(
+      itinerary.flights
+        .map((flight) => flight.airline.trim().toLowerCase())
+        .filter(Boolean)
+    )
+  )
+    .sort()
+    .join("|");
+}
+
 async function logoutStaff() {
   await fetch("/api/staff/logout", { method: "POST" }).catch(() => {});
   window.location.href = "/staff/login";
@@ -907,6 +919,43 @@ export default function FlightPricingTool() {
     }
     return items;
   };
+
+  const returnResultGroups =
+    returnResults && returnResults.length > 0
+      ? (() => {
+          const sorted = sortItineraries(returnResults);
+          if (sortBy !== "best" || !selectedOutbound) {
+            return [{ label: null, items: sorted }];
+          }
+
+          const outboundSignature = itineraryAirlineSignature(selectedOutbound);
+          const sameAirline = sorted.filter(
+            (itinerary) =>
+              itineraryAirlineSignature(itinerary) === outboundSignature
+          );
+          const mixed = sorted.filter(
+            (itinerary) =>
+              itineraryAirlineSignature(itinerary) !== outboundSignature
+          );
+
+          return [
+            ...(sameAirline.length
+              ? [{ label: "Same airline" as string | null, items: sameAirline }]
+              : []),
+            ...(mixed.length
+              ? [
+                  {
+                    label:
+                      sameAirline.length > 0
+                        ? ("Mixed airlines" as string | null)
+                        : null,
+                    items: mixed,
+                  },
+                ]
+              : []),
+          ];
+        })()
+      : [];
 
   const openSearch = () => {
     setView("search");
@@ -1874,28 +1923,42 @@ export default function FlightPricingTool() {
                   returnResults.length > 0 && (
                     <>
                       <FlightSort sortBy={sortBy} onChange={setSortBy} />
-                      <div className="mt-4 grid gap-3">
-                        {sortItineraries(returnResults).map((itinerary, index) => {
-                          const key = `return-${itineraryKey(itinerary)}-${index}`;
-                          return (
-                            <FlightCard
-                              key={key}
-                              itinerary={itinerary}
-                              pairedOutbound={selectedOutbound}
-                              expanded={expandedCards.has(key)}
-                              onToggle={() => toggleExpand(key)}
-                              calcFinalPrice={calcFinalPrice}
-                              selected={selectedReturn === itinerary}
-                              onSelect={() => setSelectedReturn(itinerary)}
-                              tripType="round"
-                              adults={adults}
-                              childCount={children}
-                              infants={infants}
-                              cabinClass={cabinClass}
-                              priceUnit={priceUnit}
-                            />
-                          );
-                        })}
+                      <div className="mt-4 space-y-5">
+                        {returnResultGroups.map((group, groupIndex) => (
+                          <div key={group.label || groupIndex}>
+                            {group.label && (
+                              <div className="mb-2 flex items-center gap-2">
+                                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#566a84]">
+                                  {group.label}
+                                </p>
+                                <span className="h-px flex-1 bg-[#e3e9f2]" />
+                              </div>
+                            )}
+                            <div className="grid gap-3">
+                              {group.items.map((itinerary, index) => {
+                                const key = `return-${itineraryKey(itinerary)}-${groupIndex}-${index}`;
+                                return (
+                                  <FlightCard
+                                    key={key}
+                                    itinerary={itinerary}
+                                    pairedOutbound={selectedOutbound}
+                                    expanded={expandedCards.has(key)}
+                                    onToggle={() => toggleExpand(key)}
+                                    calcFinalPrice={calcFinalPrice}
+                                    selected={selectedReturn === itinerary}
+                                    onSelect={() => setSelectedReturn(itinerary)}
+                                    tripType="round"
+                                    adults={adults}
+                                    childCount={children}
+                                    infants={infants}
+                                    cabinClass={cabinClass}
+                                    priceUnit={priceUnit}
+                                  />
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </>
                   )}
@@ -2427,6 +2490,7 @@ function SelectionPanel({
 
           {isRound && selectedOutbound && selectedReturn && (
             <CombinedBookingOptions
+              key={`${itineraryKey(selectedOutbound)}-${itineraryKey(selectedReturn)}-${adults}-${childCount}-${infants}-${cabinClass}`}
               outbound={selectedOutbound}
               returnFlight={selectedReturn}
               adults={adults}
