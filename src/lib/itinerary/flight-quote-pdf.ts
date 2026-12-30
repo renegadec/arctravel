@@ -222,6 +222,11 @@ function drawFlightQuotePdf(
   };
 
   const drawFirstPageHeader = () => {
+    const preparedFor = payload.preparedFor?.trim();
+    const topLabelY = preparedFor ? 22 : 28;
+    const nameColumnW = 300;
+    const nameColumnX = X + W - nameColumnW;
+
     // The square logo has generous transparent top/bottom padding. Scaling it
     // beyond the crop and placing it slightly above the page keeps the visible
     // wordmark aligned with the document label on the right.
@@ -230,16 +235,39 @@ function drawFlightQuotePdf(
       .fillColor(ORANGE)
       .font(B)
       .fontSize(8)
-      .text("FLIGHT ITINERARY", X, 28, {
+      .text("FLIGHT ITINERARY", X, topLabelY, {
         width: W,
         align: "right",
         characterSpacing: 1,
       });
-    doc
-      .fillColor(MUTED)
-      .font(R)
-      .fontSize(8.4)
-      .text(`Quoted ${quotedLabel}`, X, 45, { width: W, align: "right" });
+
+    if (preparedFor) {
+      doc
+        .fillColor(MUTED)
+        .font(B)
+        .fontSize(6.6)
+        .text("PREPARED FOR", nameColumnX, 35, {
+          width: nameColumnW,
+          align: "right",
+          characterSpacing: 0.8,
+        });
+      doc
+        .fillColor(NAVY)
+        .font(B)
+        .fontSize(9.2)
+        .text(preparedFor, nameColumnX, 44, {
+          width: nameColumnW,
+          align: "right",
+          lineGap: 1.5,
+        });
+    } else {
+      doc
+        .fillColor(MUTED)
+        .font(R)
+        .fontSize(8.4)
+        .text(`Quoted ${quotedLabel}`, X, 45, { width: W, align: "right" });
+    }
+
     doc
       .moveTo(X, 82)
       .lineTo(X + W, 82)

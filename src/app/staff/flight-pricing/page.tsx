@@ -104,12 +104,11 @@ interface FlightItinerary {
 }
 
 type FlightSortOption = "best" | "fastest" | "cheapest";
-type CabinClass = "any" | "business" | "economy";
+type CabinClass = "business" | "economy";
 
 const CABIN_CLASS_OPTIONS: { value: CabinClass; label: string }[] = [
-  { value: "any", label: "Any" },
-  { value: "business", label: "Business" },
   { value: "economy", label: "Economy" },
+  { value: "business", label: "Business" },
 ];
 
 const MAX_PASSENGERS = 9;
@@ -364,14 +363,14 @@ function airportLabel(code: string): string {
 }
 
 function cabinClassLabel(cabinClass: CabinClass): string {
-  if (cabinClass === "any") return "Any class";
-  return CABIN_CLASS_OPTIONS.find((option) => option.value === cabinClass)?.label ?? "Any class";
+  return (
+    CABIN_CLASS_OPTIONS.find((option) => option.value === cabinClass)?.label ??
+    "Economy"
+  );
 }
 
-function getTravelClassCode(cabinClass: CabinClass): string | null {
-  if (cabinClass === "economy") return "1";
-  if (cabinClass === "business") return "3";
-  return null;
+function getTravelClassCode(cabinClass: CabinClass): string {
+  return cabinClass === "business" ? "3" : "1";
 }
 
 function addPassengerParams(
@@ -383,15 +382,14 @@ function addPassengerParams(
 ) {
   if (children && children !== "0") params.set("children", children);
   if (infants && infants !== "0") params.set("infants_on_lap", infants);
-  const travelClass = getTravelClassCode(cabinClass);
-  if (travelClass) params.set("travel_class", travelClass);
+  params.set("travel_class", getTravelClassCode(cabinClass));
 }
 
 function passengersLabel(
   adults: string,
   children: string,
   infants = "0",
-  cabinClass: CabinClass = "any"
+  cabinClass: CabinClass = "economy"
 ): string {
   const adultCount = Number(adults);
   const childCount = Number(children);
@@ -512,7 +510,7 @@ export default function FlightPricingTool() {
   const [adults, setAdults] = useState("1");
   const [children, setChildren] = useState("0");
   const [infants, setInfants] = useState("0");
-  const [cabinClass, setCabinClass] = useState<CabinClass>("any");
+  const [cabinClass, setCabinClass] = useState<CabinClass>("economy");
   const [tripType, setTripType] = useState<"round" | "oneway">("round");
   const [view, setView] = useState<"search" | "results">("search");
   const [sortBy, setSortBy] = useState<"best" | "fastest" | "cheapest">("best");
@@ -550,6 +548,7 @@ export default function FlightPricingTool() {
   // Expanded cards
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [copiedQuote, setCopiedQuote] = useState(false);
+  const [preparedFor, setPreparedFor] = useState("");
   const [quotePdfRequest, setQuotePdfRequest] = useState<{
     id: number;
     key: string;
@@ -664,6 +663,7 @@ export default function FlightPricingTool() {
     setReturnResults(null);
     setSelectedReturn(null);
     setCopiedQuote(false);
+    setPreparedFor("");
 
     // Round trip = ONE combined search (type=1): SerpAPI returns each
     // itinerary with outbound + return legs and a combined fare. This is
@@ -821,7 +821,11 @@ export default function FlightPricingTool() {
   // ─── Copy quote ──────────────────────────────────────
 
   const copyCombinedQuote = useCallback(() => {
+    const clientName = preparedFor.trim();
     let text = `✈️ Arc Travel & Tours — Flight Quote\n`;
+    if (clientName) {
+      text += `Prepared for: ${clientName}\n`;
+    }
     text += `${departureCode.toUpperCase()} → ${arrivalCode.toUpperCase()} · ${outboundDate}`;
     if (tripType === "round") {
       text += ` → ${returnDate}`;
@@ -892,6 +896,7 @@ export default function FlightPricingTool() {
     infants,
     cabinClass,
     tripType,
+    preparedFor,
   ]);
 
   // ─── Has results? ────────────────────────────────────────
@@ -991,6 +996,7 @@ export default function FlightPricingTool() {
     children,
     infants,
     cabinClass,
+    preparedFor.trim(),
     selectedOutbound ? itineraryKey(selectedOutbound) : "no-outbound",
     selectedReturn ? itineraryKey(selectedReturn) : "no-return",
   ].join("|");
@@ -1075,6 +1081,7 @@ export default function FlightPricingTool() {
         arrivalCode: arrivalCode.toUpperCase(),
         outboundDate,
         ...(tripType === "round" && returnDate ? { returnDate } : {}),
+        ...(preparedFor.trim() ? { preparedFor: preparedFor.trim() } : {}),
         passengers: {
           adults: adultCount,
           children: childCount,
@@ -2178,6 +2185,8 @@ export default function FlightPricingTool() {
             infants={infants}
             cabinClass={cabinClass}
             onCopy={copyCombinedQuote}
+            preparedFor={preparedFor}
+            onPreparedForChange={setPreparedFor}
             quotePdfMode={quotePdfMode}
             onSharePdf={() => void handleQuotePdf("share")}
             onDownloadPdf={() => void handleQuotePdf("download")}
@@ -2608,6 +2617,8 @@ function SelectionPanel({
   infants,
   cabinClass,
   onCopy,
+  preparedFor,
+  onPreparedForChange,
   quotePdfMode,
   onSharePdf,
   onDownloadPdf,
@@ -2627,6 +2638,8 @@ function SelectionPanel({
   infants: string;
   cabinClass: CabinClass;
   onCopy: () => void;
+  preparedFor: string;
+  onPreparedForChange: (value: string) => void;
   quotePdfMode: "share" | "download" | null;
   onSharePdf: () => void;
   onDownloadPdf: () => void;
@@ -2678,6 +2691,25 @@ function SelectionPanel({
                 : "Select a round-trip option to see the final price."}
             </div>
           )}
+
+          <div className="mt-4">
+            <label
+              htmlFor="quote-prepared-for"
+              className="block text-[11px] font-semibold text-[#566a84]"
+            >
+              Prepared for{" "}
+              <span className="font-normal text-[#8a99ae]">(optional)</span>
+            </label>
+            <Input
+              id="quote-prepared-for"
+              value={preparedFor}
+              onChange={(event) => onPreparedForChange(event.target.value)}
+              placeholder="Client name"
+              maxLength={80}
+              autoComplete="off"
+              className="mt-1.5 h-10 rounded-xl border-[#d2dce9] bg-white px-3 py-2 text-sm text-[#0b1b33] shadow-none placeholder:text-[#8a99ae] focus-visible:border-[#ff8912] focus-visible:ring-[#ff8912]/20"
+            />
+          </div>
 
           <div className="mt-5 flex items-end justify-between gap-3 border-t border-[#dbe3ee] pt-4">
             <span className="text-sm font-semibold">

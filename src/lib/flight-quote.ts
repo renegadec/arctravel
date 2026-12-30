@@ -48,6 +48,13 @@ export const flightQuoteRequestSchema = z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
       .optional(),
+    preparedFor: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .transform((value) => value.replace(/\s+/g, " "))
+      .optional(),
     passengers: z.object({
       adults: z.number().int().min(1).max(9),
       children: z.number().int().min(0).max(8),

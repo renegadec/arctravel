@@ -39,7 +39,8 @@ The design now drives `src/app/staff/flight-pricing/page.tsx`:
 - landing, phone layout with mobile menu, trust strip, route cards, FAQ and portal footer
 - unified search bar with airport suggestions, a two-month date-range calendar,
   form → results view switching and validation
-- passenger picker popover with adult/child/infant steppers, cabin class and a 9-passenger cap
+- passenger picker popover with adult/child/infant steppers, a 9-passenger cap
+  and an explicit cabin choice (Economy by default, Business available)
 - Best price / Fastest / Cheapest sorting
 - leg-by-leg result cards with dates, route timelines, paired outbound + return
   legs and a "More details about the flight" panel
@@ -48,6 +49,8 @@ The design now drives `src/app/staff/flight-pricing/page.tsx`:
 - "Share itinerary PDF" in the selection sidebar and mobile action bar; the
   A4 quote includes both legs, traveller details and the all-in fare, with a
   native share-sheet fallback to browser download
+- an optional "Prepared for" client name personalises both the PDF header and
+  the copyable quote text
 - markup bands are editable under **Dashboard → Pricing**; the portal reads the
   saved rules and never shows the base fare or markup percentage to clients
 - detailed segment view and the existing booking-options lookups are retained
