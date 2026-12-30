@@ -41,6 +41,8 @@ The design now drives `src/app/staff/flight-pricing/page.tsx`:
   form → results view switching and validation
 - passenger picker popover with adult/child/infant steppers, cabin class and a 9-passenger cap
 - Best price / Fastest / Cheapest sorting
+- leg-by-leg result cards with dates, route timelines, paired outbound + return
+  legs and a "More details about the flight" panel
 - round-trip two-step selection (outbound, then return), sticky selection sidebar,
   client-safe all-in total and "Copy & share with client"
 - markup bands are editable under **Dashboard → Pricing**; the portal reads the
