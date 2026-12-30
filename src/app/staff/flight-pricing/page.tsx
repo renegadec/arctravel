@@ -1383,7 +1383,7 @@ export default function FlightPricingTool() {
                         }}
                       />
                     </div>
-                    <div className="relative min-w-0 border-t border-[#e3e9f2] px-4 py-3 sm:border-l sm:border-t-0 sm:py-3.5">
+                    <div className="relative min-w-0 border-t border-[#e3e9f2] px-4 py-3 sm:border-l sm:border-t-0 sm:py-3.5 sm:pl-8">
                       <label
                         htmlFor="flight-to"
                         className="block text-[11px] font-medium text-[#566a84]"
@@ -1403,7 +1403,7 @@ export default function FlightPricingTool() {
                       <button
                         type="button"
                         onClick={swapAirports}
-                        className="absolute left-0 top-1/2 hidden h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3e9f2] bg-white text-[#566a84] shadow-sm transition-colors hover:bg-[#f5f7fb] active:scale-95 sm:flex"
+                        className="absolute left-0 top-1/2 hidden h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#ffd2a6] bg-white text-[#ff8912] shadow-sm transition-colors hover:border-[#ff8912] hover:bg-[#fff7ef] active:scale-95 sm:flex"
                         title="Swap airports"
                         aria-label="Swap airports"
                       >
@@ -1413,7 +1413,7 @@ export default function FlightPricingTool() {
                     <button
                       type="button"
                       onClick={swapAirports}
-                      className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3e9f2] bg-white text-[#566a84] shadow-sm transition-colors hover:bg-[#f5f7fb] active:scale-95 sm:hidden"
+                      className="absolute right-4 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#ffd2a6] bg-white text-[#ff8912] shadow-sm transition-colors hover:border-[#ff8912] hover:bg-[#fff7ef] active:scale-95 sm:hidden"
                       title="Swap airports"
                       aria-label="Swap airports"
                     >
