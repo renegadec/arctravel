@@ -92,6 +92,11 @@ const travelAgencySchema = {
   openingHours: "Mo-Fr 08:00-17:00",
 };
 
+// The flights subdomain is a standalone tool with its own header and footer.
+// Marking the document before first paint hides the public site chrome without
+// making every page in the root layout dynamic.
+const flightPortalBootstrap = `(function(){try{var h=location.hostname;if(h==="flights.arctravel.co.zw"||h==="www.flights.arctravel.co.zw"||location.pathname==="/staff/flight-pricing"){document.documentElement.setAttribute("data-flight-portal","true")}}catch(e){}})()`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -101,19 +106,27 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${poppins.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body
         className="flex min-h-full flex-col"
         style={{ fontFamily: "var(--font-poppins)" }}
       >
+        <script dangerouslySetInnerHTML={{ __html: flightPortalBootstrap }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(travelAgencySchema) }}
         />
-        <Header />
+        <div className="site-chrome contents">
+          <Header />
+        </div>
         <main className="flex-1">{children}</main>
-        <Footer />
-        <ChatBot />
+        <div className="site-chrome contents">
+          <Footer />
+        </div>
+        <div className="site-chrome contents">
+          <ChatBot />
+        </div>
       </body>
     </html>
   );
