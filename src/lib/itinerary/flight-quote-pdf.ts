@@ -222,11 +222,6 @@ function drawFlightQuotePdf(
   };
 
   const drawFirstPageHeader = () => {
-    const preparedFor = payload.preparedFor?.trim();
-    const topLabelY = preparedFor ? 22 : 28;
-    const nameColumnW = 300;
-    const nameColumnX = X + W - nameColumnW;
-
     // The square logo has generous transparent top/bottom padding. Scaling it
     // beyond the crop and placing it slightly above the page keeps the visible
     // wordmark aligned with the document label on the right.
@@ -235,38 +230,16 @@ function drawFlightQuotePdf(
       .fillColor(ORANGE)
       .font(B)
       .fontSize(8)
-      .text("FLIGHT ITINERARY", X, topLabelY, {
+      .text("FLIGHT ITINERARY", X, 28, {
         width: W,
         align: "right",
         characterSpacing: 1,
       });
-
-    if (preparedFor) {
-      doc
-        .fillColor(MUTED)
-        .font(B)
-        .fontSize(6.6)
-        .text("PREPARED FOR", nameColumnX, 35, {
-          width: nameColumnW,
-          align: "right",
-          characterSpacing: 0.8,
-        });
-      doc
-        .fillColor(NAVY)
-        .font(B)
-        .fontSize(9.2)
-        .text(preparedFor, nameColumnX, 44, {
-          width: nameColumnW,
-          align: "right",
-          lineGap: 1.5,
-        });
-    } else {
-      doc
-        .fillColor(MUTED)
-        .font(R)
-        .fontSize(8.4)
-        .text(`Quoted ${quotedLabel}`, X, 45, { width: W, align: "right" });
-    }
+    doc
+      .fillColor(MUTED)
+      .font(R)
+      .fontSize(8.4)
+      .text("Live fare quotation", X, 45, { width: W, align: "right" });
 
     doc
       .moveTo(X, 82)
@@ -322,7 +295,7 @@ function drawFlightQuotePdf(
     return NEXT_CONTENT_TOP;
   };
 
-  const drawHero = (y: number): number => {
+  const drawTripBanner = (y: number): number => {
     const firstFlight = payload.outbound.flights[0];
     const finalFlight =
       payload.outbound.flights[payload.outbound.flights.length - 1];
@@ -330,106 +303,187 @@ function drawFlightQuotePdf(
     const arrivalCode = payload.arrivalCode.toUpperCase();
     const fromCity = firstFlight?.from.city ?? departureCode;
     const toCity = finalFlight?.to.city ?? arrivalCode;
-
-    doc
-      .fillColor(ORANGE)
-      .font(B)
-      .fontSize(7.5)
-      .text("YOUR JOURNEY", X, y, { width: W, characterSpacing: 1 });
-
-    const routeY = y + 13;
-    const codeSize = 30;
-    const codeH = h(departureCode, B, codeSize, W / 2);
-    const lineY = routeY + codeH / 2;
-    const centerX = X + W / 2;
-    const cityY = routeY + codeH + 1;
-    const halfCityWidth = (W - 118) / 2;
-    const fromCityH = h(fromCity, R, 9, halfCityWidth);
-    const toCityH = h(toCity, R, 9, halfCityWidth);
-
-    doc
-      .moveTo(centerX - 43, lineY)
-      .lineTo(centerX + 35, lineY)
-      .lineWidth(1)
-      .strokeColor("#b5c3d6")
-      .stroke();
-    doc.fillColor(NAVY).circle(centerX - 43, lineY, 2.4).fill();
-    doc
-      .fillColor(ORANGE)
-      .moveTo(centerX + 43, lineY)
-      .lineTo(centerX + 35, lineY - 3.7)
-      .lineTo(centerX + 35, lineY + 3.7)
-      .closePath()
-      .fill();
-
-    doc
-      .fillColor(NAVY)
-      .font(B)
-      .fontSize(codeSize)
-      .text(departureCode, X, routeY, { width: W / 2 });
-    doc
-      .fillColor(NAVY)
-      .font(B)
-      .fontSize(codeSize)
-      .text(arrivalCode, X, routeY, { width: W, align: "right" });
-
-    doc
-      .fillColor(MUTED)
-      .font(R)
-      .fontSize(9)
-      .text(fromCity, X, cityY, { width: halfCityWidth });
-    doc
-      .fillColor(MUTED)
-      .font(R)
-      .fontSize(9)
-      .text(toCity, X, cityY, { width: W, align: "right" });
-
-    return cityY + Math.max(fromCityH, toCityH) + 11;
-  };
-
-  const drawSummary = (y: number): number => {
+    const routeLabel = `${fromCity} (${departureCode}) to ${toCity} (${arrivalCode})`;
     const tripDates =
       payload.tripType === "round" && payload.returnDate
         ? `${formatShortDate(payload.outboundDate)} – ${formatShortDate(payload.returnDate)}`
         : formatShortDate(payload.outboundDate);
-    const columns = [
-      { label: "TRAVEL DATES", value: tripDates },
-      { label: "TRAVELLERS", value: travellersLabel(payload) },
-      { label: "CABIN", value: payload.passengers.cabinClass },
+    const tripMeta = `${tripDates} · ${payload.passengers.cabinClass}`;
+    const barH = 68;
+    const textW = W - 282;
+
+    doc.rect(X, y, W, barH).fill(NAVY);
+    doc
+      .fillColor(WHITE)
+      .font(B)
+      .fontSize(20)
+      .text("Your trip", X + 16, y + 6, { width: textW });
+    doc
+      .fillColor("#dfe9f6")
+      .font(R)
+      .fontSize(8.8)
+      .text(fitText(routeLabel, R, 8.8, textW), X + 16, y + 36, {
+        width: textW,
+      });
+    doc
+      .fillColor("#afc5df")
+      .font(R)
+      .fontSize(7.3)
+      .text(tripMeta, X + 16, y + 49, { width: textW });
+
+    const fieldW = 96;
+    const fieldGap = 10;
+    const rightEdge = X + W - 16;
+    const tripX = rightEdge - fieldW * 2 - fieldGap;
+    const dateX = rightEdge - fieldW;
+    doc
+      .fillColor("#a9c0dc")
+      .font(B)
+      .fontSize(6.2)
+      .text("TRIP", tripX, y + 15, {
+        width: fieldW,
+        characterSpacing: 0.7,
+      });
+    doc
+      .fillColor(WHITE)
+      .font(B)
+      .fontSize(8.2)
+      .text(
+        payload.tripType === "round" ? "Round trip" : "One way",
+        tripX,
+        y + 25,
+        { width: fieldW }
+      );
+    doc
+      .fillColor("#a9c0dc")
+      .font(B)
+      .fontSize(6.2)
+      .text("QUOTE DATE", dateX, y + 15, {
+        width: fieldW,
+        characterSpacing: 0.7,
+      });
+    doc
+      .fillColor(WHITE)
+      .font(B)
+      .fontSize(8.2)
+      .text(quotedLabel, dateX, y + 25, { width: fieldW });
+
+    return y + barH;
+  };
+
+  const drawTripDetails = (y: number): number => {
+    type DetailRow = {
+      label: string;
+      value: string;
+      labelW: number;
+      valueW: number;
+    };
+
+    const padX = 14;
+    const padY = 10;
+    const rowGap = 5;
+    const leftX = X + padX;
+    const rightW = 214;
+    const rightX = X + W - padX - rightW;
+    const leftW = rightX - 18 - leftX;
+    const leftLabelW = 74;
+    const rightLabelW = 64;
+
+    const leftRows: DetailRow[] = [];
+    const preparedFor = payload.preparedFor?.trim();
+    if (preparedFor) {
+      leftRows.push({
+        label: "PREPARED FOR",
+        value: preparedFor,
+        labelW: leftLabelW,
+        valueW: leftW - leftLabelW,
+      });
+    }
+    leftRows.push({
+      label: "TRAVELLERS",
+      value: travellersLabel(payload),
+      labelW: leftLabelW,
+      valueW: leftW - leftLabelW,
+    });
+
+    const rightRows: DetailRow[] = [
       {
-        label: "TRIP",
-        value: payload.tripType === "round" ? "Round trip" : "One way",
+        label: "AGENCY",
+        value: BRAND.toUpperCase(),
+        labelW: rightLabelW,
+        valueW: rightW - rightLabelW,
+      },
+      {
+        label: "TELEPHONE",
+        value: "+263 78 657 7594",
+        labelW: rightLabelW,
+        valueW: rightW - rightLabelW,
       },
     ];
-    const colW = W / columns.length;
-    const labelH = Math.max(
-      ...columns.map((column) => h(column.label, B, 6.4, colW - 22))
-    );
-    const valueH = Math.max(
-      ...columns.map((column) => h(column.value, B, 8.3, colW - 22))
-    );
-    const boxH = 10 + labelH + 4 + valueH + 10;
 
-    doc.roundedRect(X, y, W, boxH, 9).fillAndStroke(LIGHT, LINE);
-    columns.forEach((column, index) => {
-      const columnX = X + index * colW + 11;
-      doc
-        .fillColor(MUTED)
-        .font(B)
-        .fontSize(6.4)
-        .text(column.label, columnX, y + 10, {
-          width: colW - 22,
-          characterSpacing: 0.6,
-        });
-      doc
-        .fillColor(INK)
-        .font(B)
-        .fontSize(8.3)
-        .text(column.value, columnX, y + 10 + labelH + 4, {
-          width: colW - 22,
-        });
-    });
-    return y + boxH;
+    const measureRows = (rows: DetailRow[]): number =>
+      rows.reduce((total, row, index) => {
+        const labelH = h(row.label, B, 6.3, row.labelW);
+        const valueH = h(row.value, B, 8.4, row.valueW);
+        return total + Math.max(labelH, valueH) + (index ? rowGap : 0);
+      }, 0);
+
+    const bandH =
+      Math.max(measureRows(leftRows), measureRows(rightRows)) + padY * 2;
+    doc.rect(X, y, W, bandH).fill("#e4e9f0");
+
+    const drawRows = (rows: DetailRow[], startX: number) => {
+      let rowY = y + padY;
+      rows.forEach((row) => {
+        const labelH = h(row.label, B, 6.3, row.labelW);
+        const valueH = h(row.value, B, 8.4, row.valueW);
+        const rowH = Math.max(labelH, valueH);
+        doc
+          .fillColor("#52657e")
+          .font(B)
+          .fontSize(6.3)
+          .text(row.label, startX, rowY + (rowH - labelH) / 2, {
+            width: row.labelW,
+            characterSpacing: 0.55,
+          });
+        doc
+          .fillColor(INK)
+          .font(B)
+          .fontSize(8.4)
+          .text(row.value, startX + row.labelW, rowY, {
+            width: row.valueW,
+          });
+        rowY += rowH + rowGap;
+      });
+    };
+
+    drawRows(leftRows, leftX);
+    drawRows(rightRows, rightX);
+    return y + bandH;
+  };
+
+  const drawAssistance = (y: number): number => {
+    const stripH = 22;
+    doc.rect(X, y, W, stripH).fill("#edf2f8");
+    doc
+      .fillColor(NAVY)
+      .font(B)
+      .fontSize(6.4)
+      .text("NEED HELP?", X + 14, y + 7.2, {
+        width: 64,
+        characterSpacing: 0.5,
+      });
+    doc
+      .fillColor(MUTED)
+      .font(R)
+      .fontSize(7.4)
+      .text(
+        "Call +263 78 657 7594 or email bookings@arctravel.co.zw",
+        X + 80,
+        y + 6.2,
+        { width: W - 94 }
+      );
+    return y + stripH;
   };
 
   const drawSectionTitle = (y: number, title: string): number => {
@@ -894,9 +948,10 @@ function drawFlightQuotePdf(
   // ── Page one ────────────────────────────────────────────────────────────
   drawFirstPageHeader();
   let y = FIRST_CONTENT_TOP;
-  y = drawHero(y);
-  y = drawSummary(y);
-  y += 13;
+  y = drawTripBanner(y);
+  y = drawTripDetails(y);
+  y = drawAssistance(y);
+  y += 14;
   y = drawSectionTitle(y, "Flight details");
 
   const legs: { label: string; leg: FlightQuoteLeg }[] = [
