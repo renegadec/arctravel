@@ -1722,9 +1722,7 @@ export default function FlightPricingTool() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h1 className="text-[25px] font-semibold leading-tight tracking-[-0.01em] sm:text-[30px]">
-                  {choosingReturn
-                    ? "Choose your return flight"
-                    : `Flights from ${airportCity(departureCode)} to ${airportCity(arrivalCode)}`}
+                  {`Flights from ${airportCity(departureCode)} to ${airportCity(arrivalCode)}`}
                 </h1>
                 <p className="mt-1.5 text-[13px] text-[#566a84] sm:text-sm">
                   {resultsDateLine}
@@ -2019,7 +2017,7 @@ export default function FlightPricingTool() {
               <p className="mt-1 truncate text-[10px] text-[#566a84]">
                 {selectionComplete
                   ? "Includes taxes and service fees"
-                  : "Choose a return flight"}
+                  : "Select a round-trip option"}
               </p>
             </div>
             <button
@@ -2447,7 +2445,7 @@ function SelectionPanel({
             <div className="mt-3 rounded-xl border border-dashed border-[#cbd6e6] bg-white/60 p-3 text-xs leading-relaxed text-[#566a84]">
               {returnLoading
                 ? "Loading matching return flights…"
-                : "Now choose your return flight to complete the round trip."}
+                : "Select a round-trip option to see the final price."}
             </div>
           )}
 
