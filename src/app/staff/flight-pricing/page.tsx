@@ -1228,7 +1228,7 @@ export default function FlightPricingTool() {
     return (
       <div className="min-h-screen bg-white text-[#0b1b33]">
         <section className="rounded-b-[32px] bg-gradient-to-br from-[#002a62] via-[#1d2c7e] to-[#3d2e9c] pb-10 sm:rounded-b-[56px] sm:pb-12">
-          <div className="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-0">
+          <div className="mx-auto max-w-[1180px] px-4 sm:px-6 xl:px-0">
             {/* Portal top bar */}
             <div className="flex h-[68px] items-center justify-between gap-3">
               <a
@@ -1725,7 +1725,7 @@ export default function FlightPricingTool() {
         </section>
         {/* Trust strip */}
         <section className="border-b border-[#e3e9f2]/70 bg-white">
-          <div className="mx-auto grid max-w-[1180px] gap-5 px-4 py-7 sm:grid-cols-3 sm:px-6 lg:px-0">
+          <div className="mx-auto grid max-w-[1180px] gap-5 px-4 py-7 sm:grid-cols-3 sm:px-6 xl:px-0">
             {[
               {
                 icon: BadgeCheck,
@@ -1759,7 +1759,7 @@ export default function FlightPricingTool() {
         </section>
 
         {/* Popular routes */}
-        <section className="mx-auto max-w-[1180px] px-4 pb-14 pt-8 sm:px-6 sm:pb-16 sm:pt-10 lg:px-0">
+        <section className="mx-auto max-w-[1180px] px-4 pb-14 pt-8 sm:px-6 sm:pb-16 sm:pt-10 xl:px-0">
           <div className="flex items-end justify-between gap-4">
             <h2 className="max-w-[420px] text-2xl font-semibold leading-[1.2] sm:text-[30px]">
               Popular routes from Harare
@@ -1820,7 +1820,7 @@ export default function FlightPricingTool() {
         </section>
 
         {/* FAQ */}
-        <section className="mx-auto max-w-[1180px] px-4 pb-14 sm:px-6 lg:px-0">
+        <section className="mx-auto max-w-[1180px] px-4 pb-14 sm:px-6 xl:px-0">
           <h2 className="text-2xl font-semibold sm:text-[30px]">
             Questions, answered
           </h2>
@@ -1864,7 +1864,7 @@ export default function FlightPricingTool() {
     <div className="min-h-screen bg-white text-[#0b1b33]">
       {/* Results bar */}
       <section className="rounded-b-[28px] bg-gradient-to-br from-[#002a62] via-[#1d2c7e] to-[#3d2e9c] pb-6 sm:rounded-b-[40px] sm:pb-8">
-        <div className="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-0">
+        <div className="mx-auto max-w-[1180px] px-4 sm:px-6 xl:px-0">
           <div className="flex h-16 items-center justify-between gap-3">
             <a
               href="https://arctravel.co.zw"
@@ -1911,7 +1911,7 @@ export default function FlightPricingTool() {
 
       {/* Results body */}
       <div
-        className={`mx-auto max-w-[1180px] px-4 pt-6 sm:px-6 sm:pt-8 lg:px-0 lg:pb-14 ${
+        className={`mx-auto max-w-[1180px] px-4 pt-6 sm:px-6 sm:pt-8 xl:px-0 lg:pb-14 ${
           selectedOutbound ? "pb-28" : "pb-14"
         }`}
       >
@@ -2844,7 +2844,7 @@ function PortalFooter() {
   const year = new Date().getFullYear();
   return (
     <footer className="bg-[#002a62] text-white">
-      <div className="mx-auto max-w-[1180px] px-4 pb-7 pt-11 sm:px-6 lg:px-0">
+      <div className="mx-auto max-w-[1180px] px-4 pb-7 pt-11 sm:px-6 xl:px-0">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr]">
           <div>
             <p className="text-[17px] font-semibold">Arc Travel &amp; Tours</p>
