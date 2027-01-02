@@ -15,10 +15,10 @@ Written and designed Jan 2027. Frames live in `designs/ad-pack.zob` (Zoba), expo
 
 ## Ad 1 — Victoria Falls weekend
 
-**On the creative:** "The Falls are a weekend away." · "Flights, transfers and your stay — one booking."
+**On the creative:** "The Falls are a weekend away." · "Flights, transfers and your stay, one booking."
 
 **Primary text (FB/IG):**
-> The Falls are closer than you think. A weekend in Victoria Falls — flight from Harare, airport
+> The Falls are closer than you think. A weekend in Victoria Falls: flight from Harare, airport
 > transfers, and a lodge on the river, sorted by one team. Tell us your dates and we'll build it.
 
 **Headline:** Weekend at Victoria Falls
@@ -33,7 +33,7 @@ Written and designed Jan 2027. Frames live in `designs/ad-pack.zob` (Zoba), expo
 
 **Primary text:**
 > Applying for a UK, Schengen or US visa shouldn't be a guessing game. We check your documents,
-> book the appointment and tell you exactly what to bring. UK · Schengen · USA · UAE · Canada · Australia —
+> book the appointment and tell you exactly what to bring. UK · Schengen · USA · UAE · Canada · Australia,
 > and 60+ more.
 
 **Headline:** Visa paperwork, sorted.
@@ -47,8 +47,8 @@ matches the visa directory (~63 seeded).
 **On the creative:** "Land. Drive. Go." · "Car hire from US$45/day."
 
 **Primary text:**
-> Land and drive yourself. Toyota Aqua and Honda Fit from US$45 a day, 4x4s from US$120 —
-> 200–300 km a day included. Tell us your dates and we'll have it waiting.
+> Land and drive yourself. Toyota Aqua and Honda Fit from US$45 a day, 4x4s from US$120,
+> 200-300 km a day included. Tell us your dates and we'll have it waiting.
 
 **Headline:** Car hire from US$45/day
 **CTA button:** Send message
@@ -71,7 +71,7 @@ Hilux/Fortuner from $120, 300 km/day). Vehicle pictured: Toyota Hilux D4D.
 
 ## Ad 5 — One team (360°)
 
-**On the creative:** "One team. The whole trip." — Flights · Visas · Car hire · Stays
+**On the creative:** "One team. The whole trip." · Flights · Visas · Car hire · Stays
 
 **Primary text:**
 > Flights, visas, car hire and stays. One team in Harare, one WhatsApp thread, the whole trip sorted.
