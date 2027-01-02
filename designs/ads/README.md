@@ -92,3 +92,22 @@ Hilux/Fortuner from $120, 300 km/day). Vehicle pictured: Toyota Hilux D4D.
   prices or the visa list have changed.
 - Photos are the site's own (`public/images/hero`, `public/images/cars`) — no stock/AI-generated imagery.
 - The arrow "→" and the phone number are part of the design.
+
+---
+
+# Stories / Reels — 9:16 (1080×1920)
+
+Vertical counterparts of all five ads, in `designs/ad-pack-stories.zob` →
+exported to `designs/ads/stories/` (2160×3840 @2x).
+
+| Story | File | Changes vs the square |
+|---|---|---|
+| 1 | `stories/story-1-victoria-falls.png` | full-bleed photo taller; top+bottom scrim; same copy |
+| 2 | `stories/story-2-visas.png` | headline 108px; chips wrap; **3 steps** added: tell us where → we check documents → we book your appointment |
+| 3 | `stories/story-3-car-hire.png` | photo 880px; **price tiles**: Hatchback US$45 · 4x4 US$120 · Minibus US$120 per day |
+| 4 | `stories/story-4-flights.png` | headline 160px; routes stacked as rows with an arrow |
+| 5 | `stories/story-5-one-team.png` | services become a 4-row list; sentence wraps |
+
+Safe areas: 170px padding top and bottom to clear the Instagram / WhatsApp story UI.
+Copy is the same as the square ads; the tiles reuse the same `car-data.ts` prices
+(Minibus = Hiace US$120/day).
