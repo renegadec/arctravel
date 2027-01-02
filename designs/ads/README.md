@@ -1,5 +1,8 @@
 # Arc Travel & Tours — 5 ad concepts
 
+> **Post design workflow:** social posts are designed in Canva only. The Zoba files and
+> exports in this folder are legacy references; do not use Zoba for new posts.
+
 Written and designed Jan 2027. Frames live in `designs/ad-pack.zob` (Zoba), exported at 2160×2160
 (2× the 1080×1080 design size) — usable for Instagram/Facebook feed, square, and as a source for Stories.
 
@@ -165,3 +168,32 @@ pack and logo variants designs. The Victoria Falls Story exports as a 1080×1920
 **Housekeeping:** `DAHffMUXgG0` ("Blank white square template", 2 pages at 1080×1350) is an
 unused AI template left over from making these boards. Canva's MCP has no delete call, so
 delete it in Canva if you do not want it.
+
+---
+
+## Canva-only car hire poster (redesigned)
+
+**Arc Travel car hire social poster** (`DAHffaHeWvY`) is the redesigned car hire square
+poster, 1 page at 1080×1080, filed in **03 — Ad pack — Square 1x1**.
+
+It was made entirely in Canva: generated with Canva's create-design from the car photo and
+Arc Travel logo already in Canva, then edited in Canva. Every text line is a native editable
+text layer (headline, subhead, tile labels, prices, "/ day", details line, button label,
+website); the photo, logo, price cards, arrow and globe icons are replaceable Canva image
+elements. No Zoba was used.
+
+Layout: car photo hero across the top, "Land. Drive. Go." headline, orange "Car hire from
+US$45/day." subhead, three price cards (Hatchback US$45 / day, 4x4 & SUV US$120 / day,
+Minibus US$120 / day), a details line (Hatchbacks from US$45 · 4x4 from US$120 ·
+200-300 km a day included.), orange "See the fleet" button and globe icon + arctravel.co.zw.
+Copy has no em dashes.
+
+Preview export: `designs/ads/canva-car-hire-poster.png` (Canva PNG export, 1080×1080).
+
+The earlier five-page **Arc Travel square ad pack** (`DAHffKuDBsQ`) is still in the same
+folder and still has the flat Zoba car hire page (page 3). The new poster supersedes it for
+car hire; the other four pages are unchanged.
+
+**Scratch designs from this task (not filed, safe to delete):** `DAHfffdajsc` (resized test
+copy of the car hire Story), `DAHffWE6tSY` (2-page AI source for the poster) and `DAHffMUXgG0`
+(blank template).
