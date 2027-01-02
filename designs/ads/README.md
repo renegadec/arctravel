@@ -115,16 +115,24 @@ Copy is the same as the square ads; the tiles reuse the same `car-data.ts` price
 ## Canva Story designs (editable, made in Canva)
 
 Generated from the square ads via the Canva MCP (create-design, format Instagram Story).
-Each design is 1080×1920. Four have **2 pages**: page 1 is the uploaded square reference image,
-page 2 is the editable Story layout. Victoria Falls is 1 page (Story layout only, reference removed).
+Each Story is 1080×1920. All five carry the real Arc Travel logo in the header
+(white knockout on Victoria Falls, full colour on Visas and Car hire, colour-on-dark on
+Flights and One team) and the copy has no em dashes.
 
-| # | Design | Canva edit link | Design ID |
-|---|---|---|---|
-| 1 | Victoria Falls | https://www.canva.com/d/rhpPlxAmAaGA8UZ | DAHfe02FaOw |
-| 2 | Visas | https://www.canva.com/d/fARjOobROnR9Fuv | DAHfexgah1U |
-| 3 | Car hire | https://www.canva.com/d/bKKfy8EMW-jPqyf | DAHfe3uoIv4 |
-| 4 | Flights | https://www.canva.com/d/EKm9kT05dExYgGu | DAHfe8mT718 |
-| 5 | One team | https://www.canva.com/d/WF1AKNWc-nUumdg | DAHfe6FcExk |
+| # | Design | Design ID |
+|---|---|---|
+| 1 | Victoria Falls | `DAHfe02FaOw` |
+| 2 | Visas | `DAHfexgah1U` |
+| 3 | Car hire | `DAHfe3uoIv4` |
+| 4 | Flights | `DAHfe8mT718` |
+| 5 | One team | `DAHfe6FcExk` |
+
+Design IDs are stable; short edit links Canva returns are regenerated on each read, so open
+the design from the folder or search its title.
+
+**Page count:** Victoria Falls and One team are 1 page (Story layout only). Visas, Car hire
+and Flights still have 2 pages: page 1 = the old uploaded square reference image, page 2 =
+the editable Story. When exporting those three, pick page 2.
 
 ### Canva folder structure
 
@@ -133,20 +141,27 @@ All Arc Travel Canva work is filed under **Arc Travel — Marketing**
 
 | Subfolder | Folder ID | Contents |
 |---|---|---|
-| 01 — Logo variants | `FAHffEhC3b8` | logo colour variants (see note below) |
+| 01 — Logo variants | `FAHffEhC3b8` | design **Arc Travel logo variants** (`DAHffG0TYEA`), 5 pages at 1080×1080 |
 | 02 — Ad pack — Stories 9x16 | `FAHffLSsYG8` | the 5 editable Story designs above |
-| 03 — Ad pack — Square 1x1 | `FAHffFeNS-k` | the 5 square ad PNGs (see note below) |
+| 03 — Ad pack — Square 1x1 | `FAHffFeNS-k` | design **Arc Travel square ad pack** (`DAHffKuDBsQ`), 5 pages at 1080×1080 |
 
-**Exporting:** open a Story design in Canva → Share → Download → PNG gives 1080×1920
-(verified from the folder: Victoria Falls exports as a 1080×1920, 1.47 MB PNG).
-Canva offers PNG, JPG, PDF, PPTX, GIF and MP4 for these designs.
+**Logo variants design** page order: 1 colour on light (white), 2 colour on dark (navy
+`#002A62`), 3 mono white (dark `#0B1B33`), 4 mono navy (cream `#F7F3EA`), 5 mono black
+(light grey `#F0F0F0`). The logo is centred on every page; export per page as PNG.
 
-**Limitation found:** Canva's MCP/Connect API can move *designs* and *folders* between
-folders (done for the Stories), but cannot move *image assets* — moving uploaded PNGs up
-into a folder fails with "Not allowed to access this folder". So the logo variant PNGs and
-the square ad PNGs stay in **Uploads** unless dragged into folders by hand in the Canva UI.
-Future Canva designs I make will be moved into this structure after creation.
+**Square ad pack** page order: 1 Victoria Falls, 2 Visas, 3 Car hire, 4 Flights, 5 One team.
+Each page is a full-bleed copy of the latest square PNG (with the logo and without em dashes);
+export individual pages as PNG or the set as PDF or PPTX.
 
-**Page count:** Victoria Falls Story is 1 page (Story layout only). The other four still
-have 2 pages: page 1 = the uploaded square reference image, page 2 = the editable Story
-layout — delete page 1 in Canva before posting, or export only page 2.
+**Why designs instead of loose images:** Canva's MCP/Connect API can move *designs* and
+*folders* between folders but cannot move *image assets*: moving uploaded PNGs fails with
+"Not allowed to access this folder". The source PNGs therefore stay in **Uploads**; these two
+folder designs package them for export. Future Canva designs will be moved into this
+structure after creation.
+
+**Exports verified:** Canva offers PNG, JPG, PDF, PPTX, GIF and MP4 for the Story, square ad
+pack and logo variants designs. The Victoria Falls Story exports as a 1080×1920 PNG.
+
+**Housekeeping:** `DAHffMUXgG0` ("Blank white square template", 2 pages at 1080×1350) is an
+unused AI template left over from making these boards. Canva's MCP has no delete call, so
+delete it in Canva if you do not want it.
