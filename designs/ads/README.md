@@ -178,15 +178,13 @@ poster, 1 page at 1080×1080, filed in **03 — Ad pack — Square 1x1**.
 
 It was made entirely in Canva: generated with Canva's create-design from the car photo and
 Arc Travel logo already in Canva, then edited in Canva. Every text line is a native editable
-text layer (headline, subhead, tile labels, prices, "/ day", details line, button label,
-website); the photo, logo, price cards, arrow and globe icons are replaceable Canva image
-elements. No Zoba was used.
+text layer (headline, subhead, vehicle line, button label, website); the photo, logo, CTA
+background, arrow and globe icons are replaceable Canva image elements. No Zoba was used.
 
-Layout: car photo hero across the top, "Land. Drive. Go." headline, orange "Car hire from
-US$45/day." subhead, three price cards (Hatchback US$45 / day, 4x4 & SUV US$120 / day,
-Minibus US$120 / day), a details line (Hatchbacks from US$45 · 4x4 from US$120 ·
-200-300 km a day included.), orange "See the fleet" button and globe icon + arctravel.co.zw.
-Copy has no em dashes.
+Layout (simplified): car photo hero across the top, "Land. Drive. Go." headline, orange
+"Car hire from US$45/day." subhead, one short line "Hatchbacks, 4x4s and minibuses
+available.", orange "See the fleet" button and globe icon + arctravel.co.zw. No price cards
+and no other prices. Copy has no em dashes.
 
 Preview export: `designs/ads/canva-car-hire-poster.png` (Canva PNG export, 1080×1080).
 
