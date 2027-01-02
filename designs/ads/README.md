@@ -1,0 +1,94 @@
+# Arc Travel & Tours — 5 ad concepts
+
+Written and designed Jan 2027. Frames live in `designs/ad-pack.zob` (Zoba), exported at 2160×2160
+(2× the 1080×1080 design size) — usable for Instagram/Facebook feed, square, and as a source for Stories.
+
+| # | File | Concept | Format |
+|---|---|---|---|
+| 1 | `ad-1-victoria-falls.png` | Destination — Victoria Falls weekend | photo-led, 1080×1080 |
+| 2 | `ad-2-visas.png` | Visa services | typographic, cream |
+| 3 | `ad-3-car-hire.png` | Car hire | product photo + price |
+| 4 | `ad-4-flights.png` | Flights | gradient + routes |
+| 5 | `ad-5-one-team.png` | Full-service ("360°") | navy + services grid |
+
+---
+
+## Ad 1 — Victoria Falls weekend
+
+**On the creative:** "The Falls are a weekend away." · "Flights, transfers and your stay — one booking."
+
+**Primary text (FB/IG):**
+> The Falls are closer than you think. A weekend in Victoria Falls — flight from Harare, airport
+> transfers, and a lodge on the river, sorted by one team. Tell us your dates and we'll build it.
+
+**Headline:** Weekend at Victoria Falls
+**CTA button:** Send message (WhatsApp 078 657 7594)
+
+**Audience:** Harare & Bulawayo, 25–55, interests: travel, holidays, Victoria Falls, weekend trips.
+**Note:** no price shown — the offer is "tell us your dates".
+
+## Ad 2 — Visas
+
+**On the creative:** "Visa paperwork, sorted."
+
+**Primary text:**
+> Applying for a UK, Schengen or US visa shouldn't be a guessing game. We check your documents,
+> book the appointment and tell you exactly what to bring. UK · Schengen · USA · UAE · Canada · Australia —
+> and 60+ more.
+
+**Headline:** Visa paperwork, sorted.
+**CTA button:** Send message
+**Audience:** 22–55, Zimbabwe; interests: travel, study abroad, work abroad.
+**Claims:** document review and appointment booking match the visa-assistance page. The country list
+matches the visa directory (~63 seeded).
+
+## Ad 3 — Car hire
+
+**On the creative:** "Land. Drive. Go." · "Car hire from US$45/day."
+
+**Primary text:**
+> Land and drive yourself. Toyota Aqua and Honda Fit from US$45 a day, 4x4s from US$120 —
+> 200–300 km a day included. Tell us your dates and we'll have it waiting.
+
+**Headline:** Car hire from US$45/day
+**CTA button:** Send message
+**Audience:** 25–55, Zimbabwe + inbound visitors, interests: road trips, travel.
+**Claims:** prices and km allowances come from `src/lib/car-data.ts` (Aqua/Fit $45, 200 km/day;
+Hilux/Fortuner from $120, 300 km/day). Vehicle pictured: Toyota Hilux D4D.
+
+## Ad 4 — Flights
+
+**On the creative:** "Where to next?"
+
+**Primary text:**
+> Harare to Johannesburg, Dubai, Cape Town, Nairobi, London… tell us where and when, and we'll
+> find you the best live fare. One message is all it takes.
+
+**Headline:** Where to next?
+**CTA button:** Send message
+**Audience:** 25–55, Zimbabwe, interests: travel, flights, business travel.
+**Note:** no fares are shown — the promise is "we search live fares", which the pricing tool does.
+
+## Ad 5 — One team (360°)
+
+**On the creative:** "One team. The whole trip." — Flights · Visas · Car hire · Stays
+
+**Primary text:**
+> Flights, visas, car hire and stays. One team in Harare, one WhatsApp thread, the whole trip sorted.
+> Tell us where you're going.
+
+**Headline:** One team. The whole trip.
+**CTA button:** Send message
+**Audience:** 25–55, Zimbabwe; retargeting people who engaged with the other ads.
+
+---
+
+## Notes for running them
+
+- All five point to **one destination**: a WhatsApp message / "Send message" lead — no landing page needed.
+- Suggested test: same audience, one ad per ad set, small daily budget for 4–5 days, then put budget
+  behind the best one. (Budget amounts depend on your account — start small.)
+- The car-hire and visa ads carry hard facts (prices, countries); check them before launch in case
+  prices or the visa list have changed.
+- Photos are the site's own (`public/images/hero`, `public/images/cars`) — no stock/AI-generated imagery.
+- The arrow "→" and the phone number are part of the design.
