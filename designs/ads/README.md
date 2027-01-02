@@ -111,3 +111,17 @@ exported to `designs/ads/stories/` (2160×3840 @2x).
 Safe areas: 170px padding top and bottom to clear the Instagram / WhatsApp story UI.
 Copy is the same as the square ads; the tiles reuse the same `car-data.ts` prices
 (Minibus = Hiace US$120/day).
+
+## Canva Story designs (editable, made in Canva)
+
+Generated from the square ads via the Canva MCP (create-design, format Instagram Story).
+Each design is 1080×1920 and has **2 pages**: page 1 is the uploaded square reference image,
+page 2 is the editable Story layout.
+
+| # | Design | Canva edit link | Design ID |
+|---|---|---|---|
+| 1 | Victoria Falls | https://www.canva.com/d/rhpPlxAmAaGA8UZ | DAHfe02FaOw |
+| 2 | Visas | https://www.canva.com/d/fARjOobROnR9Fuv | DAHfexgah1U |
+| 3 | Car hire | https://www.canva.com/d/bKKfy8EMW-jPqyf | DAHfe3uoIv4 |
+| 4 | Flights | https://www.canva.com/d/EKm9kT05dExYgGu | DAHfe8mT718 |
+| 5 | One team | https://www.canva.com/d/WF1AKNWc-nUumdg | DAHfe6FcExk |
